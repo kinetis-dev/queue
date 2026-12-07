@@ -32,12 +32,12 @@ final class WorkCommandTest extends TestCase
             // KINETIS-64: 0 is a valid QueueInterface::pop() timeout on its
             // own (block with no deadline), but a persistent queue:work
             // loop needs a finite, positive value to periodically regain
-            // control and observe a shutdown signal — see
+            // control and observe a shutdown signal; see
             // QueueWorker::assertValidPollTimeout()'s own docblock.
             'zero QUEUE_POLL_TIMEOUT' => ['QUEUE_POLL_TIMEOUT', '0'],
             'negative QUEUE_RETRY_BASE_DELAY_SECONDS' => ['QUEUE_RETRY_BASE_DELAY_SECONDS', '-1'],
             // Above the 900-second ceiling the computed backoff is capped
-            // at, so it could only ever produce the cap — a deployment
+            // at, so it could only ever produce the cap, a deployment
             // asking for something this worker will not do.
             'over-range QUEUE_RETRY_BASE_DELAY_SECONDS' => ['QUEUE_RETRY_BASE_DELAY_SECONDS', '901'],
         ];
@@ -45,7 +45,7 @@ final class WorkCommandTest extends TestCase
 
     /**
      * Every config bound is validated before any startup output and
-     * before the queue binding is ever resolved — proven here two ways at
+     * before the queue binding is ever resolved, proven here two ways at
      * once: the "started" line never reaches the output stream, and the
      * binding throws its own RuntimeException if run() resolves it, which
      * would surface as this test failing with the wrong exception type
@@ -98,8 +98,8 @@ final class WorkCommandTest extends TestCase
     }
 
     /**
-     * The named connection is built by QueueFactory — reaching it for the
-     * uninstalled backend, naming the scoped selector, is the proof — and
+     * The named connection is built by QueueFactory: reaching it for the
+     * uninstalled backend, naming the scoped selector, is the proof, and
      * the default binding, which would throw its own message, is never
      * resolved.
      */

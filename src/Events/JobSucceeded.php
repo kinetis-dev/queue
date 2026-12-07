@@ -6,7 +6,7 @@ namespace Kinetis\Queue\Events;
 
 /**
  * Dispatched by QueueWorker::processNext() right after a job's handle()
- * returns without throwing and the backend has ack()'d it — one hook for
+ * returns without throwing and the backend has ack()'d it: one hook for
  * "any job finished" instead of instrumenting every job class's own
  * handle().
  *

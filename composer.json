@@ -1,6 +1,6 @@
 {
     "name": "kinetis/queue",
-    "description": "A backend-agnostic background job queue for Kinetis — no fluent job-scheduling DSL. Redis, SQL, SQS, and RabbitMQ backends each live in their own separate package.",
+    "description": "A backend-agnostic background job queue for Kinetis, with no fluent job-scheduling DSL. Redis, SQL, SQS, and RabbitMQ backends each live in their own separate package.",
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -17,8 +17,8 @@
     },
     "require-dev": {
         "infection/infection": "^0.35.15",
-        "phpstan/phpstan": "^2.2.8",
-        "phpunit/phpunit": "^13.3.3",
+        "phpstan/phpstan": "^2.4.0",
+        "phpunit/phpunit": "^13.5.1",
         "vimeo/psalm": "^7.29.0"
     },
     "suggest": {

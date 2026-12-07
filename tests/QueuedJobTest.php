@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * QueuedJob's own constructor is the one point every ack()/release()/
- * fail() call's $job->queue ultimately passed through — a real
+ * fail() call's $job->queue ultimately passed through; a real
  * QueuedJob only ever comes from a backend's own pop() (which already
  * validates before ever reaching here), or from a caller constructing
  * one directly (a test, a hand-rolled QueueInterface). Validating here

@@ -22,7 +22,7 @@ Part of [Kinetis](https://kinetis.dev/), a non-blocking PHP framework for
 API-first applications, developed in the
 [kinetis-dev/kinetis](https://github.com/kinetis-dev/kinetis) monorepo.
 
-One `Kinetis\Queue\QueueInterface` — push a job from application code, a
+One `Kinetis\Queue\QueueInterface`: push a job from application code, a
 separate `kinetis queue:work` worker process pops and runs it. Named,
 priority-ordered queues, bounded retries (`maxAttempts`, defaulting to
 no retries at all) with an exponential backoff the backend holds the job
@@ -30,9 +30,9 @@ through, and named connections come built in. A job given up on is
 logged with its arguments, minus any constructor parameter marked
 `Kinetis\Queue\Attributes\Sensitive`, and, with
 [`kinetis/queue-failed-jobs`](https://github.com/kinetis-dev/queue-failed-jobs)
-installed, recorded for retry before the backend deletes it. Every backend — Redis
+installed, recorded for retry before the backend deletes it. Every backend (Redis
 ([`kinetis/queue-redis`](https://github.com/kinetis-dev/queue-redis)), SQL ([`kinetis/queue-sql`](https://github.com/kinetis-dev/queue-sql)), Amazon SQS
-([`kinetis/queue-sqs`](https://github.com/kinetis-dev/queue-sqs)), and RabbitMQ ([`kinetis/queue-rabbitmq`](https://github.com/kinetis-dev/queue-rabbitmq)) — lives in
+([`kinetis/queue-sqs`](https://github.com/kinetis-dev/queue-sqs)), and RabbitMQ ([`kinetis/queue-rabbitmq`](https://github.com/kinetis-dev/queue-rabbitmq)) lives in
 its own separate package; this one carries only the contract, the
 worker, and the CLI commands.
 
@@ -62,7 +62,7 @@ vendor/bin/kinetis queue:work --queue=high,default
 
 ## Provides
 
-Installing this package is what opts it in — it registers the
+Installing this package is what opts it in: it registers the
 following automatically, through the `extra.kinetis` declaration in its
 `composer.json` (see
 [kinetis.dev/docs/cli.html](https://kinetis.dev/docs/cli.html)):
@@ -73,12 +73,12 @@ following automatically, through the `extra.kinetis` declaration in its
   queue),
   `queue:stats` (how many jobs are waiting), and `queue:clear`
   (discard waiting jobs, requires `--force`; refuses on a backend that
-  cannot clear — see below).
+  cannot clear; see below).
 - **Service bindings**: with the selector of the connection
-  `QUEUE_CONNECTION_NAME` names set — `QUEUE_CONNECTION` for the
-  `default` connection — `QueueInterface` is bound to that connection's
-  backend before your own `bootstrap.php` runs —
-  your registration wins on the same binding — and both
+  `QUEUE_CONNECTION_NAME` names set (`QUEUE_CONNECTION` for the
+  `default` connection), `QueueInterface` is bound to that connection's
+  backend before your own `bootstrap.php` runs
+  (your registration wins on the same binding), and both
   `ClearableQueueInterface` and core's
   `Kinetis\Events\ListenerInvokerInterface` are bound to whatever
   `QueueInterface` finally resolves to, yours included. That last one is
@@ -86,9 +86,9 @@ following automatically, through the `extra.kinetis` declaration in its
   queue, with no second stanza to write. All three are built on first
   use, so an application that never injects a queue builds no backend.
   A backend built that way owns its connection, and this package closes
-  it when the worker ends — see below. Inert when that selector is
+  it when the worker ends; see below. Inert when that selector is
   unset, leaving core's synchronous listener invoker in place.
-- **Events**, dispatched by `queue:work` around every job's outcome —
+- **Events**, dispatched by `queue:work` around every job's outcome;
   register a `#[Listener]` for whichever one you need:
   `Kinetis\Queue\Events\JobSucceeded`, `JobReleased` (a job failed but
   will retry), `JobFailedPermanently` (attempts exhausted; carries the
@@ -99,7 +99,7 @@ following automatically, through the `extra.kinetis` declaration in its
   [kinetis.dev/docs/events.html](https://kinetis.dev/docs/events.html)
   for the full list across every package.
 
-Nothing else — no routes, middleware, event listeners, or MCP tools.
+Nothing else: no routes, middleware, event listeners, or MCP tools.
 `Kinetis\Queue\FailedJobRecorderInterface` is the contract `queue:work`
 hands a job it gives up on to, when one is bound; see
 [kinetis.dev/docs/queue-failed-jobs.html](https://kinetis.dev/docs/queue-failed-jobs.html).
@@ -108,7 +108,7 @@ hands a job it gives up on to, when one is bound; see
 
 A queue backend lives for the whole worker, so its connection is opened
 once and closed once, when the worker ends. That close lives on
-`Kinetis\Queue\DisposableQueueInterface` — `dispose()`, extending
+`Kinetis\Queue\DisposableQueueInterface`: `dispose()`, extending
 `QueueInterface`, declared by `kinetis/queue-redis`, `kinetis/queue-sql`
 and `kinetis/queue-rabbitmq`. `kinetis/queue-sqs` does not declare it:
 its transport is an HTTP client with no queue-owned connection to close.
@@ -143,7 +143,7 @@ on `Kinetis\Queue\ClearableQueueInterface`, which extends
 `kinetis/queue-sql`, `kinetis/queue-rabbitmq`, and `SyncQueue`. One
 instance still pushes, pops and reports size. `kinetis/queue-sqs` does not
 declare it: Amazon SQS has no operation that meets the contract, so an
-SQS queue is emptied through infrastructure instead — see that package's
+SQS queue is emptied through infrastructure instead; see that package's
 own README.
 
 ```php
@@ -171,7 +171,7 @@ queue; it also validates every name in `--queue` as one list before
 clearing anything, so a mistyped or repeated name leaves the queues
 ahead of it in the list untouched.
 
-`clear()` returns what that call removed — a queue accepts pushes
+`clear()` returns what that call removed; a queue accepts pushes
 throughout, so it is never expected to match a `size()` taken alongside
 it. Reserved jobs are never removed and never counted.
 
@@ -185,8 +185,8 @@ latter with `Kinetis\Queue\Exception\StaleJobHandleException` rather
 than settling somebody else's delivery.
 
 `queue:work` catches that on `ack()`, `release()` and `fail()` alike: the
-loop keeps running, none of the three outcome events fires — no durable
-transition happened — and `JobSettlementLost` plus a warning-level log
+loop keeps running, none of the three outcome events fires (no durable
+transition happened), and `JobSettlementLost` plus a warning-level log
 line report the loss. Every other exception from a settlement propagates
 and stops the worker. Full detail:
 [kinetis.dev/docs/queue.html](https://kinetis.dev/docs/queue.html).
@@ -197,8 +197,8 @@ A backend that holds a delivery for a finite window it can push forward
 declares `Kinetis\Queue\RenewableQueueInterface`, which adds
 `visibilityTimeoutSeconds()` and `renew(QueuedJob $job)`:
 `kinetis/queue-redis`, `kinetis/queue-sql` and `kinetis/queue-sqs`.
-`kinetis/queue-rabbitmq` needs neither — its channel holds the
-unacknowledged delivery for as long as the connection lives — and
+`kinetis/queue-rabbitmq` needs neither (its channel holds the
+unacknowledged delivery for as long as the connection lives), and
 neither does `SyncQueue`.
 
 `queue:work` resolves the capability once and renews the running job's
@@ -207,19 +207,19 @@ than the window keeps its delivery instead of being handed to a second
 worker. There is nothing to configure and nothing for a job to call: a
 job never sees its own receipt.
 
-Delivery is still at least once. Nothing renews once the worker dies —
-which is the point — and a handler that never yields to the event loop
+Delivery is still at least once. Nothing renews once the worker dies
+(which is the point), and a handler that never yields to the event loop
 cannot be renewed either, because nothing in the worker can interrupt
 running PHP. A renewal the backend refuses neither fails nor settles the
 job: the worker keeps trying for the rest of the job and, after it has
 attempted the job's own settlement, logs one `error` with the failure
 count and the last exception. A renewal the worker cannot wait out
-before settling is the exception — it stops the worker with the delivery
+before settling is the exception: it stops the worker with the delivery
 unsettled, rather than settling one a suspended renewal can still reach.
 
 ## Configuration
 
-Read from the environment (or `.env`) via `Kinetis\Config` — by
+Read from the environment (or `.env`) via `Kinetis\Config`, by
 `kinetis queue:work` and by this package's bootstrap, which binds
 `QueueInterface` to the selected backend with no application wiring.
 Every connection has its own selector: `QUEUE_CONNECTION` for
@@ -227,7 +227,7 @@ Every connection has its own selector: `QUEUE_CONNECTION` for
 from one to the other. The same name scopes the backend's own keys.
 Each backend's own connection details are documented in that backend's
 own package ([`kinetis/queue-redis`](https://github.com/kinetis-dev/queue-redis), [`kinetis/queue-sql`](https://github.com/kinetis-dev/queue-sql),
-[`kinetis/queue-sqs`](https://github.com/kinetis-dev/queue-sqs), [`kinetis/queue-rabbitmq`](https://github.com/kinetis-dev/queue-rabbitmq)) — this package installs
+[`kinetis/queue-sqs`](https://github.com/kinetis-dev/queue-sqs), [`kinetis/queue-rabbitmq`](https://github.com/kinetis-dev/queue-rabbitmq)); this package installs
 none of them, so picking `QUEUE_CONNECTION=redis` (say) without also
 `composer require kinetis/queue-redis` fails clearly, naming the
 selector and the package to install.
@@ -247,10 +247,10 @@ a letter.
 
 | Key | Default | Purpose |
 |---|---|---|
-| `QUEUE_CONNECTION` | *(required)* | The `default` connection's backend: `redis`, `sql`, `sqs`, or `rabbitmq` — each needs its own package installed. `QUEUE_<NAME>_CONNECTION` selects a named connection's backend. |
+| `QUEUE_CONNECTION` | *(required)* | The `default` connection's backend: `redis`, `sql`, `sqs`, or `rabbitmq`; each needs its own package installed. `QUEUE_<NAME>_CONNECTION` selects a named connection's backend. |
 | `QUEUE_CONNECTION_NAME` | `default` | Which connection the bootstrap binds to `QueueInterface`; `queue:work --connection=<name>` ignores it. |
 | `QUEUE_MAX_ATTEMPTS` | `0` | Worker-level default attempts cap (`0` = no retries); a job's own `push(maxAttempts: ...)` wins. |
-| `QUEUE_RETRY_BASE_DELAY_SECONDS` | `5` | Seconds the first retry waits, doubling per attempt up to a fixed 15-minute ceiling. `0`–`900`; `0` retries immediately. The backend holds the job, so the worker never sleeps. |
+| `QUEUE_RETRY_BASE_DELAY_SECONDS` | `5` | Seconds the first retry waits, doubling per attempt up to a fixed 15-minute ceiling. `0` to `900`; `0` retries immediately. The backend holds the job, so the worker never sleeps. |
 | `QUEUE_POLL_TIMEOUT` | `5` | Seconds `queue:work` waits per poll; must be at least 1, so the worker can periodically check for a shutdown signal. |
 | `QUEUE_VISIBILITY_TIMEOUT_SECONDS` | `300` | Read by `kinetis/queue-redis`, `kinetis/queue-sql` and `kinetis/queue-sqs`: how long a crashed worker's job stays reserved. The worker renews a running job's reservation at half this, so it sizes crash recovery rather than job duration. |
 
@@ -268,4 +268,4 @@ Requires PHP 8.4 or 8.5 and [`kinetis/framework`](https://github.com/kinetis-dev
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

@@ -8,7 +8,7 @@ use Kinetis\Container\RequestScope;
 use Kinetis\Queue\Job;
 
 /**
- * Records the RequestScope it ran in onto CapturedScopeHolder — see that
+ * Records the RequestScope it ran in onto CapturedScopeHolder; see that
  * class's own docblock for why a static handoff is needed here instead
  * of an instance property, unlike ScopeCapturingJob.
  */

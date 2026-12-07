@@ -32,7 +32,7 @@ use RuntimeException;
 final class SyncQueueTest extends TestCase
 {
     /**
-     * Telemetry::global() is a real per-process singleton — any test
+     * Telemetry::global() is a real per-process singleton; any test
      * that swaps in a custom backend must restore a clean one afterward,
      * or a later, unrelated test would silently observe it.
      */
@@ -117,7 +117,7 @@ final class SyncQueueTest extends TestCase
     /**
      * push() reconstructs $job via JobSerializer before invoking it (see
      * the class docblock), so a scope captured onto the instance a test
-     * holds a reference to would never be set — CapturedScopeHolder's
+     * holds a reference to would never be set; CapturedScopeHolder's
      * own docblock explains why a static handoff is what this needs
      * instead, the same fixture QueueWorkerTest already relies on for
      * the identical reason.
@@ -165,12 +165,12 @@ final class SyncQueueTest extends TestCase
     }
 
     /**
-     * SyncQueue holds nothing durable of its own — push() just runs the
+     * SyncQueue holds nothing durable of its own; push() just runs the
      * job inline, so there is no external send a telemetry failure could
      * cause to be duplicated. What this does prove: push() itself must
      * not report failure, or invoke the job a second time, merely
      * because the jobPushEnded() telemetry call that follows a
-     * successful invocation fails — the same catch-block shape a real
+     * successful invocation fails, the same catch-block shape a real
      * durable adapter's push() has, just without a real send behind it.
      * kinetis/queue-sql's own SqlQueuePushTelemetryTest is the
      * durable-adapter counterpart: a real INSERT, proven to run exactly
@@ -192,7 +192,7 @@ final class SyncQueueTest extends TestCase
 
     /**
      * Only cleanup fails: per SyncQueue's own documented contract, that
-     * failure genuinely is the outcome — it propagates, and telemetry
+     * failure genuinely is the outcome: it propagates, and telemetry
      * reflects the real cleanup failure rather than a false success. A
      * later dispose callback still runs despite an earlier one throwing.
      */
@@ -224,7 +224,7 @@ final class SyncQueueTest extends TestCase
 
     /**
      * The dual-failure case: both the job and its scope's own disposal
-     * fail. push() must rethrow the job's exact exception — not the
+     * fail. push() must rethrow the job's exact exception, not the
      * disposal failure, which PHP's own finally semantics would
      * otherwise silently replace it with. The disposal failure is logged
      * separately, and telemetry reflects the real job failure.
@@ -270,7 +270,7 @@ final class SyncQueueTest extends TestCase
      * not actually safe on its own: PHP evaluates that get() call before
      * log() is ever entered, so a throwing LoggerInterface binding
      * escapes uncaught right at the point disposal tries to report its
-     * own failure — replacing the job's real exception with the logger
+     * own failure, replacing the job's real exception with the logger
      * factory's instead. This proves it doesn't.
      */
     public function test_the_jobs_exact_exception_survives_even_when_the_logger_itself_cannot_be_resolved(): void
@@ -304,7 +304,7 @@ final class SyncQueueTest extends TestCase
     /**
      * $delaySeconds/$maxAttempts have no effect on this backend (see the
      * class docblock), but must be validated the same way every durable
-     * backend validates them — a caller's own mistake must not silently
+     * backend validates them; a caller's own mistake must not silently
      * behave differently in local development than it would in
      * production.
      */
@@ -326,7 +326,7 @@ final class SyncQueueTest extends TestCase
 
     /**
      * QueueContract::assertValidPushArguments() must run before
-     * Telemetry::global()->jobPushStarted() is ever called — proven
+     * Telemetry::global()->jobPushStarted() is ever called, proven
      * directly, not merely by reading push()'s own source: a telemetry
      * backend whose jobPushStarted() throws unconditionally would surface
      * *its own* RuntimeException instead of the real validation failure
@@ -410,7 +410,7 @@ final class SyncQueueTest extends TestCase
 
     /**
      * A payload that can't survive the round trip to a real worker fails
-     * here too, at push() time — matching every durable backend, closing
+     * here too, at push() time, matching every durable backend, closing
      * the exact gap that made SyncQueue's "useful for local development"
      * promise misleading before this: a job could silently work here and
      * only fail once actually deployed against Redis/SQL/SQS/RabbitMQ.
@@ -434,7 +434,7 @@ final class SyncQueueTest extends TestCase
             $queue->push(new PayloadJob(static fn () => null));
             self::fail('Expected UnserializableJobException.');
         } catch (UnserializableJobException) {
-            // Expected — the assertion below is the actual point.
+            // Expected: the assertion below is the actual point.
         }
 
         self::assertCount(1, $telemetry->jobPushEndedFailures);

@@ -71,7 +71,7 @@ final class QueueWorkerRenewalTest extends TestCase
 
     /**
      * A queue that does not declare the capability gets no heartbeat at
-     * all — the instanceof QueueWorker resolves once in its constructor
+     * all; the instanceof QueueWorker resolves once in its constructor
      * is the whole gate, and RabbitMQ and SyncQueue sit on this side of
      * it.
      */
@@ -92,7 +92,7 @@ final class QueueWorkerRenewalTest extends TestCase
     /**
      * A referenced watcher would keep the event loop alive on its own,
      * which is exactly what Kinetis\Async\ConcurrentBatch reads as
-     * "nothing is deadlocked" — see the deadlock test below for the
+     * "nothing is deadlocked"; see the deadlock test below for the
      * consequence this assertion guards against.
      */
     public function test_the_watcher_running_alongside_the_job_is_an_unreferenced_repeat(): void
@@ -107,7 +107,7 @@ final class QueueWorkerRenewalTest extends TestCase
         $during = null;
 
         // Recorder::$onRecord fires from inside the running handler,
-        // which is the only moment the heartbeat's watcher exists — a
+        // which is the only moment the heartbeat's watcher exists; a
         // cancelled identifier cannot be asked its type afterwards. Only
         // the first record is read: the queue fixture records its own
         // settlement through the same recorder, after the watcher is
@@ -186,9 +186,9 @@ final class QueueWorkerRenewalTest extends TestCase
      * The same join, against a queue that breaks renew()'s async
      * boundary: the fixture parks with nothing scheduled to resume it,
      * so the event loop runs dry underneath stop()'s own suspension.
-     * That is a lifecycle failure rather than a renewal failure — the
+     * That is a lifecycle failure rather than a renewal failure (the
      * renewal is still suspended and could resume over a settlement's
-     * own write — so it propagates instead of being contained, and the
+     * own write), so it propagates instead of being contained, and the
      * delivery is left for the backend's timeout rather than settled
      * against a reservation the worker can no longer account for. No
      * renewal report either: there was no settlement to report after.

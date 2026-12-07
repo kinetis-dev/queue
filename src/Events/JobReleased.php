@@ -11,9 +11,9 @@ use Throwable;
  * but attempts hasn't yet reached the effective cap, so the job goes back
  * onto the queue for another try. Fires only once the backend has
  * accepted that release. Where it answers with
- * Exception\StaleJobHandleException instead, this worker wrote nothing —
+ * Exception\StaleJobHandleException instead, this worker wrote nothing:
  * the delivery it held was settled elsewhere, or reclaimed after its
- * reservation expired and handed on as another delivery — so
+ * reservation expired and handed on as another delivery, so
  * JobSettlementLost is dispatched in place of this event.
  *
  * No job arguments here, unlike JobFailedPermanently: the payload is

@@ -9,7 +9,7 @@ use RuntimeException;
 use Stringable;
 
 /**
- * Every call throws — proving QueueWorker's outcome/transition logic
+ * Every call throws, proving QueueWorker's outcome/transition logic
  * keeps working even when the logger it reports through is itself
  * broken. Records the call before throwing, so a test can still see
  * what was attempted.

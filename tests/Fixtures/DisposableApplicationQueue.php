@@ -11,7 +11,7 @@ use LogicException;
 
 /**
  * An application's own queue that happens to declare the disposal
- * capability — the case where a call counter is the assertion rather
+ * capability: the case where a call counter is the assertion rather
  * than a throw: the point is that a bootstrap which disposes by type
  * instead of by ownership would close a connection the application
  * opened and still be caught here.

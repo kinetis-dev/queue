@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kinetis\Queue;
 
 /**
- * The three durable transitions a popped job can end in — the vocabulary
+ * The three durable transitions a popped job can end in: the vocabulary
  * QueueWorker, Exception\StaleJobHandleException,
  * Events\JobSettlementLost and Kinetis\Instrumentation\TelemetryInterface
  * all name the same operation by.

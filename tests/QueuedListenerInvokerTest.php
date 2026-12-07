@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 final class QueuedListenerInvokerTest extends TestCase
 {
     /**
-     * A real RequestScope — the interface requires one, but this
+     * A real RequestScope: the interface requires one, but this
      * invoker never actually resolves anything from it (see its own
      * docblock): it enqueues from the given class-string alone.
      */
@@ -38,7 +38,7 @@ final class QueuedListenerInvokerTest extends TestCase
         $queue = new InMemoryQueue();
         $invoker = new QueuedListenerInvoker($queue);
 
-        // A class-string, never a constructed instance — the whole
+        // A class-string, never a constructed instance, the whole
         // point: EventDispatcher never builds a queued listener before
         // handing it to this invoker.
         $invoker->invoke(TestListener::class, 'onTestEvent', new TestEvent('hello'), $this->scope());
@@ -56,7 +56,7 @@ final class QueuedListenerInvokerTest extends TestCase
     /**
      * The event's own constructor arguments go through the identical
      * JobSerializer::serialize() wire-value validation a Job's own
-     * arguments do — a nested unsupported value is rejected here too,
+     * arguments do: a nested unsupported value is rejected here too,
      * before InvokeListenerJob is even constructed, not discovered later
      * on the worker side.
      */
@@ -70,8 +70,8 @@ final class QueuedListenerInvokerTest extends TestCase
     }
 
     /**
-     * A BackedEnum case and a DateTimeImmutable — the same rich types a
-     * Job's own constructor arguments support — reach the queue in the
+     * A BackedEnum case and a DateTimeImmutable (the same rich types a
+     * Job's own constructor arguments support) reach the queue in the
      * scalar form the event's own parameter types restore them from.
      */
     public function test_invoke_writes_a_rich_event_argument_in_its_scalar_wire_form(): void

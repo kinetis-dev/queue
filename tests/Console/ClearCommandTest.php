@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The command holds a QueueInterface, so the capability check it makes
- * before touching anything is the behavior under test here — alongside
+ * before touching anything is the behavior under test here, alongside
  * the --force gate, whole-list validation, and the count it reports
  * back.
  */

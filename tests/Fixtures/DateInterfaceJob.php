@@ -10,7 +10,7 @@ use Kinetis\Queue\Job;
 /**
  * A DateTimeInterface-typed argument. The interface admits both
  * DateTime and DateTimeImmutable, so it does not state which one a
- * stored timestamp should come back as — JobSerializer requires exactly
+ * stored timestamp should come back as; JobSerializer requires exactly
  * DateTimeImmutable.
  */
 final readonly class DateInterfaceJob implements Job

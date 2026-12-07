@@ -12,7 +12,7 @@ use RuntimeException;
  * documented bounds.
  *
  * This is corruption in storage, not a caller mistake and not a job that
- * failed — QueueContract::settleIfMalformed() catches exactly this type
+ * failed; QueueContract::settleIfMalformed() catches exactly this type
  * to settle the message permanently rather than replay it forever.
  *
  * The message names the field and the value's type, never the value
@@ -23,7 +23,7 @@ final class MalformedQueuedJobDataException extends RuntimeException
     private static function corrupted(string $field, string $problem): self
     {
         return new self(
-            "Cannot decode a queued job: its stored \"{$field}\" value {$problem} — the durable storage this "
+            "Cannot decode a queued job: its stored \"{$field}\" value {$problem}; the durable storage this "
             . 'job was read from may be corrupted.',
         );
     }
@@ -50,11 +50,11 @@ final class MalformedQueuedJobDataException extends RuntimeException
 
     public static function outOfBounds(string $field, string $requirement): self
     {
-        return self::corrupted($field, "is out of bounds — {$requirement}");
+        return self::corrupted($field, "is out of bounds: {$requirement}");
     }
 
     public static function malformedValue(string $field, string $requirement): self
     {
-        return self::corrupted($field, "is malformed — {$requirement}");
+        return self::corrupted($field, "is malformed: {$requirement}");
     }
 }

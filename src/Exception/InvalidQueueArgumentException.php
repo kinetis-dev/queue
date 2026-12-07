@@ -7,7 +7,7 @@ namespace Kinetis\Queue\Exception;
 use InvalidArgumentException;
 
 /**
- * A caller passed an argument no backend can act on — a malformed queue
+ * A caller passed an argument no backend can act on: a malformed queue
  * name, a negative delay/timeout, an out-of-range attempt count.
  *
  * One type for every such mistake rather than one per argument: they are
@@ -16,7 +16,7 @@ use InvalidArgumentException;
  * catches to recover from.
  *
  * A queue name is validated against the narrowest grammar the four real
- * backends agree on — Amazon SQS's standard-queue rule, up to 80
+ * backends agree on: Amazon SQS's standard-queue rule, up to 80
  * characters of letters, digits, hyphens and underscores. A portable
  * name is one valid on all four, not only on whichever backend happens
  * to be configured.
@@ -31,7 +31,7 @@ final class InvalidQueueArgumentException extends InvalidArgumentException
     public static function malformedQueueName(string $queue, int $maxLength): self
     {
         return new self(
-            "Queue name \"{$queue}\" is not valid — it must be 1-{$maxLength} characters, containing only "
+            "Queue name \"{$queue}\" is not valid; it must be 1-{$maxLength} characters, containing only "
             . 'letters, digits, hyphens, and underscores.',
         );
     }
@@ -39,7 +39,7 @@ final class InvalidQueueArgumentException extends InvalidArgumentException
     public static function malformedQueueNamePrefix(string $prefix, int $maxLength): self
     {
         return new self(
-            "Queue name prefix \"{$prefix}\" is not valid — like a queue name itself, it must be 1-{$maxLength} "
+            "Queue name prefix \"{$prefix}\" is not valid; like a queue name itself, it must be 1-{$maxLength} "
             . 'characters, containing only letters, digits, hyphens, and underscores.',
         );
     }
@@ -48,14 +48,14 @@ final class InvalidQueueArgumentException extends InvalidArgumentException
     {
         return new self(
             "Resolved queue name \"{$resolvedName}\" is " . \strlen($resolvedName) . " characters, over the "
-            . "{$maxLength}-character limit — the prefix combined with this queue name is too long.",
+            . "{$maxLength}-character limit; the prefix combined with this queue name is too long.",
         );
     }
 
     public static function duplicateQueueName(string $queue): self
     {
         return new self(
-            "The queue \"{$queue}\" appears more than once in the same pop() \$queues list — priority is already "
+            "The queue \"{$queue}\" appears more than once in the same pop() \$queues list; priority is already "
             . 'expressed once by list order.',
         );
     }

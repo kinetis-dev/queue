@@ -10,7 +10,7 @@ use Stringable;
 /**
  * $recorder, when given, also receives a "log:<level>" entry per call,
  * so a test can read a log line's position relative to the settlement
- * and renewal entries the queue fixture records into the same list —
+ * and renewal entries the queue fixture records into the same list:
  * the only way to see that a renewal failure is reported *after* the
  * job's own outcome rather than in place of it.
  */

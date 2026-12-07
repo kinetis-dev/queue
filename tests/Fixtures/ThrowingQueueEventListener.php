@@ -12,7 +12,7 @@ use Kinetis\Queue\Events\JobSucceeded;
 use RuntimeException;
 
 /**
- * Every lifecycle-event listener throws — proving a broken observer can
+ * Every lifecycle-event listener throws, proving a broken observer can
  * never affect the outcome that was already settled, or already lost,
  * before it ran, and can never crash the worker.
  */

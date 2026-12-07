@@ -19,7 +19,7 @@ use Throwable;
  * The watcher is unreferenced the instant it exists: a
  * referenced one would keep the event loop alive by itself, and
  * {@see \Kinetis\Async\ConcurrentBatch} reads "the loop ran out of
- * watchers" as the signal that a task deadlocked — a heartbeat holding
+ * watchers" as the signal that a task deadlocked; a heartbeat holding
  * the loop open would hide that, turning a job's own deadlock into a
  * hang for as long as the job kept running.
  *
@@ -46,7 +46,7 @@ use Throwable;
  * operation timeout, before the worker settles anything. A failure of
  * that wait is not a renewal failure: the renewal is still suspended and
  * can resume, so the failure propagates and the worker settles nothing.
- * A handler that never yields to the event loop — a CPU-bound loop — is
+ * A handler that never yields to the event loop (a CPU-bound loop) is
  * never renewed at all: nothing here can interrupt it.
  *
  * @internal QueueWorker owns the whole lifecycle; nothing else
@@ -56,7 +56,7 @@ final class DeliveryHeartbeat
 {
     private ?string $watcherId = null;
 
-    /** Whether a renewal call is in flight right now — see the class docblock. */
+    /** Whether a renewal call is in flight right now; see the class docblock. */
     private bool $renewing = false;
 
     /**
@@ -79,7 +79,7 @@ final class DeliveryHeartbeat
 
     /**
      * Arms the watcher for the job about to run. Its first tick is due
-     * half a window in — see this class's own docblock for why that
+     * half a window in; see this class's own docblock for why that
      * interval.
      */
     public static function start(RenewableQueueInterface $queue, QueuedJob $job): self
@@ -107,8 +107,8 @@ final class DeliveryHeartbeat
      * nothing this object started is still running or scheduled.
      *
      * A failure of the join propagates. It is not an ordinary renewal
-     * failure: the renewal is still suspended and can resume — on SQS,
-     * over a delayed release()'s own visibility timeout — so the
+     * failure: the renewal is still suspended and can resume (on SQS,
+     * over a delayed release()'s own visibility timeout), so the
      * quiescence the caller is about to settle on was never established,
      * and nothing may be settled. An ordinary throwable from
      * queue->renew() is contained by tick() instead.

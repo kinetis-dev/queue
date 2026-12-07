@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Kinetis\Queue;
 
 /**
- * One contract, multiple backends — RedisQueue, SqsQueue, SqlQueue and
+ * One contract, multiple backends: RedisQueue, SqsQueue, SqlQueue and
  * RabbitMqQueue all implement this identically from a caller's
  * perspective.
  *
  * Only operations every backend delivers exactly as written live here.
  * Anything a backend can merely approximate belongs to a separate
- * capability interface — see ClearableQueueInterface, which owns
+ * capability interface; see ClearableQueueInterface, which owns
  * clear() for that reason, and DisposableQueueInterface, which owns
  * closing a connection the queue opened for itself.
  *
@@ -28,7 +28,7 @@ namespace Kinetis\Queue;
  * Exception\InvalidQueueArgumentException otherwise. SyncQueue validates
  * the same way even though neither value has an effect there, so a
  * mistake never behaves differently in local development. SqsQueue
- * layers its own 900-second delay cap — SQS's real limit — on top.
+ * layers its own 900-second delay cap (SQS's real limit) on top.
  *
  * **pop()'s contract, honored identically by every backend:**
  *
@@ -47,8 +47,8 @@ namespace Kinetis\Queue;
  * - $timeoutSeconds bounds how long a backend keeps looking, not when
  *   pop() returns. Every wait is itself bounded. SQL and RabbitMQ cut
  *   their pacing delay to exactly what is left of the deadline, and so
- *   does Redis. SQS waits in whole seconds — the smallest unit
- *   WaitTimeSeconds accepts — so its wait can outlast the deadline, and
+ *   does Redis. SQS waits in whole seconds (the smallest unit
+ *   WaitTimeSeconds accepts), so its wait can outlast the deadline, and
  *   it rechecks the deadline the moment that wait comes back empty
  *   rather than starting another sweep.
  * - What no backend can bound is an operation already in flight: a
@@ -84,7 +84,7 @@ interface QueueInterface
     public function push(Job $job, int $delaySeconds = 0, string $queue = 'default', ?int $maxAttempts = null): void;
 
     /**
-     * @param list<string> $queues checked in the given order — see this
+     * @param list<string> $queues checked in the given order; see this
      *     interface's own docblock for the priority/timeout contract
      */
     public function pop(int $timeoutSeconds = 0, array $queues = ['default']): ?QueuedJob;
@@ -93,7 +93,7 @@ interface QueueInterface
 
     /**
      * Makes this delivery's job available again, no sooner than
-     * $delaySeconds from now — each backend's own durable primitive: a
+     * $delaySeconds from now, using each backend's own durable primitive: a
      * later `available_at`, a due score in the delayed sorted set, an
      * SQS visibility timeout, a delay-ladder publication. The worker
      * never sleeps and holds no scope while a job waits out its delay.
@@ -106,7 +106,7 @@ interface QueueInterface
      * QueueContract::assertValidReleaseDelay(), before telemetry,
      * serialization or any I/O: negative is rejected. There is no
      * universal ceiling, because how long a backend can hold a job is
-     * the backend's own property — SqsQueue layers
+     * the backend's own property; SqsQueue layers
      * ChangeMessageVisibility's 43200-second request-field cap and
      * RabbitMqQueue layers its delay ladder's, each on top of that
      * check. A local cap is what a backend can know before the call; a
@@ -116,7 +116,7 @@ interface QueueInterface
     public function release(QueuedJob $job, int $delaySeconds = 0): void;
 
     /**
-     * Permanently removes the job without retrying it — the same storage
+     * Permanently removes the job without retrying it, the same storage
      * effect as ack(), used instead of it when giving up after
      * QueuedJob::$attempts reaches $maxAttempts, so logs and
      * backend-specific metrics can tell "succeeded" from "gave up".
@@ -124,7 +124,7 @@ interface QueueInterface
     public function fail(QueuedJob $job): void;
 
     /**
-     * Outstanding waiting work on $queue — what answers "is this queue
+     * Outstanding waiting work on $queue: what answers "is this queue
      * backing up?". Includes a job still inside its push() delay;
      * excludes a job a worker currently holds reserved, except where a
      * reservation has gone stale past its visibility timeout, which

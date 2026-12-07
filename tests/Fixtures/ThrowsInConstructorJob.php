@@ -8,7 +8,7 @@ use Kinetis\Queue\Job;
 use RuntimeException;
 
 /**
- * Throws unconditionally from its own constructor — never constructed
+ * Throws unconditionally from its own constructor, never constructed
  * via JobSerializer::serialize() (which reads an already-live instance's
  * properties, never calling the constructor itself), only ever reached
  * via JobSerializer::deserializeJob()/deserialize() directly with

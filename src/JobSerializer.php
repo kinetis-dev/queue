@@ -15,13 +15,13 @@ use ReflectionParameter;
 use Throwable;
 
 /**
- * Converts a live object to plain {class, args} data and back — the same
+ * Converts a live object to plain {class, args} data and back, the same
  * shape Kinetis\Validation\Hydrator uses for constraint descriptors
  * (captured as plain data, reconstructed via `new $class(...$args)`,
  * never PHP's native serialize()/unserialize(), a known injection vector
  * against data pulled back out of a queue later).
  *
- * Typed against plain `object`, not `Job` — the reflection has nothing
+ * Typed against plain `object`, not `Job`; the reflection has nothing
  * Job-specific about it, and QueuedListenerInvoker serializes an *event*
  * through this same method when deferring a ShouldQueue listener.
  *
@@ -35,7 +35,7 @@ use Throwable;
  * finite float, a valid-UTF-8 string, and arrays of those (a dense
  * zero-based list, or a map whose keys are all strings), nested within
  * the bound below. Anything else is rejected at push() time rather than
- * discovered as a worker-side crash — SyncQueue enforces the same rule,
+ * discovered as a worker-side crash; SyncQueue enforces the same rule,
  * so local development fails the same way a durable backend would.
  *
  * A BackedEnum case and a DateTimeImmutable are accepted as a top-level
@@ -45,7 +45,7 @@ use Throwable;
  * only where the type states unambiguously what to restore: a single
  * ReflectionNamedType naming that exact enum class, or exactly
  * DateTimeImmutable. A union, an intersection, `mixed`, no type at all,
- * an interface and a supertype are all rejected at push() — each would
+ * an interface and a supertype are all rejected at push(); each would
  * leave the worker with a bare string or int and nothing saying what it
  * was meant to become. The same values nested inside an array are
  * rejected for that same reason: an array carries no declared type.
@@ -95,8 +95,8 @@ final class JobSerializer
             try {
                 $args[$name] = self::toWire($value, $class, $name, $parameter, depth: 0);
             } catch (UnserializableJobException $e) {
-                // The rejection path walks application data — a map key
-                // above all — which is exactly what #[Sensitive] exists
+                // The rejection path walks application data (a map key
+                // above all), which is exactly what #[Sensitive] exists
                 // to keep out of a log line. Naming the argument is
                 // still useful; naming what is inside it is not.
                 throw \in_array($name, $sensitive, true)
@@ -109,16 +109,16 @@ final class JobSerializer
     }
 
     /**
-     * The general reconstruction path — a real Job (QueueWorker uses
+     * The general reconstruction path: a real Job (QueueWorker uses
      * deserializeJob() instead) or a plain event, which is never
      * required to implement Job.
      *
      * The queue is trusted infrastructure on the same tier as the
      * database, not an input boundary: protect write access to the
      * backend rather than expecting this method to reject a hostile
-     * payload. What it does defend against is schema drift — a rolling
+     * payload. What it does defend against is schema drift (a rolling
      * deployment where the pushing and popping processes disagree on a
-     * constructor — reported as one JobReconstructionException naming the
+     * constructor), reported as one JobReconstructionException naming the
      * class and argument instead of whatever raw Error `new $class(...)`
      * happens to throw.
      *
@@ -161,8 +161,8 @@ final class JobSerializer
      */
     public static function redact(string $class, array $args): array
     {
-        // Fails closed: a class that no longer loads — itself a reason a
-        // job fails — leaves no way to tell which arguments are sensitive,
+        // Fails closed: a class that no longer loads (itself a reason a
+        // job fails) leaves no way to tell which arguments are sensitive,
         // so every one of them is redacted. Keys survive either way, so
         // the entry still carries the shape of the payload.
         if (!class_exists($class)) {
@@ -190,7 +190,7 @@ final class JobSerializer
 
     /**
      * Validates $args against the constructor's current parameter list
-     * (every required parameter present, no unrecognized key — either is
+     * (every required parameter present, no unrecognized key; either is
      * schema drift), restores each value to the type its parameter
      * declares, then constructs.
      *
@@ -245,8 +245,8 @@ final class JobSerializer
 
     /**
      * Whether $args supplies a value for a parameter marked #[Sensitive]
-     * — the parameters actually handed to the constructor, not every
-     * marked one the class declares.
+     * (the parameters actually handed to the constructor, not every
+     * marked one the class declares).
      *
      * @param class-string $class
      * @param array<string, mixed> $args
@@ -266,7 +266,7 @@ final class JobSerializer
      * $path locates a rejected value inside the argument tree
      * (`items[3].{0}`) for the exception message; no value ever reaches
      * it. $parameter is the declaring constructor parameter for a
-     * top-level argument and null for anything inside an array — the
+     * top-level argument and null for anything inside an array, the
      * one position where a declared type can restore an enum or a date
      * against the one where nothing can.
      */
@@ -309,7 +309,7 @@ final class JobSerializer
         // Exactly DateTimeImmutable, not a subclass: a subclass's own
         // state has no representation here, and restoring one would
         // silently drop it. Microseconds, not RFC3339_EXTENDED's
-        // milliseconds — a truncated timestamp is a changed value.
+        // milliseconds; a truncated timestamp is a changed value.
         if ($value::class === DateTimeImmutable::class && self::declaresExactly($parameter, DateTimeImmutable::class)) {
             return $value->format('Y-m-d\\TH:i:s.uP');
         }
@@ -345,8 +345,8 @@ final class JobSerializer
     }
 
     /**
-     * A list keeps its indices; a map keeps its keys. Anything else — a
-     * sparse or integer-keyed non-list array — has no lossless JSON
+     * A list keeps its indices; a map keeps its keys. Anything else (a
+     * sparse or integer-keyed non-list array) has no lossless JSON
      * round trip, since PHP canonicalizes a numeric-looking key to int
      * and JSON object keys come back as strings.
      *
@@ -355,8 +355,8 @@ final class JobSerializer
      * MAX_DEPTH rather than by the memory limit.
      *
      * A list index is part of the payload's shape and is kept in $path.
-     * A map key is application data — potentially a secret in its own
-     * right — so a map entry is located by its ordinal position instead,
+     * A map key is application data (potentially a secret in its own
+     * right), so a map entry is located by its ordinal position instead,
      * written `{2}`.
      *
      * @param array<array-key, mixed> $value

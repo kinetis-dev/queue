@@ -14,11 +14,11 @@ use Kinetis\Queue\QueuedJob;
 use RuntimeException;
 
 /**
- * A real, array-backed QueueInterface — no Redis, no database — so
+ * A real, array-backed QueueInterface (no Redis, no database), so
  * QueueWorker's own orchestration logic (resolve handle()'s parameters,
  * invoke it, ack on success, release on failure) is tested against real
  * push()/pop()/ack()/release() behavior instead of pre-programmed return
- * values. Ignores push()'s $delaySeconds and $timeoutSeconds entirely —
+ * values. Ignores push()'s $delaySeconds and $timeoutSeconds entirely;
  * no backend-specific timing behavior to fake here, only FIFO order,
  * priority-by-queue-order, and ack/release bookkeeping. release()'s own
  * $delaySeconds is validated like a real backend's and recorded on
@@ -38,7 +38,7 @@ final class InMemoryQueue implements ClearableQueueInterface
 
     /**
      * The $delaySeconds each release() was given, in the same order as
-     * $released — what proves QueueWorker's backoff reaches the backend
+     * $released: what proves QueueWorker's backoff reaches the backend
      * rather than only its own log line.
      *
      * @var list<int>
@@ -52,7 +52,7 @@ final class InMemoryQueue implements ClearableQueueInterface
 
     /**
      * Makes the next ack()/release()/fail() call throw
-     * StaleJobHandleException instead of settling — the answer a backend
+     * StaleJobHandleException instead of settling: the answer a backend
      * gives when the delivery a handle names is over (see QueuedJob).
      * One flag per settlement, since QueueWorker reaches each of the
      * three down a different path and has to handle all three.
@@ -64,7 +64,7 @@ final class InMemoryQueue implements ClearableQueueInterface
     public bool $failShouldThrowStale = false;
 
     /**
-     * Makes the next ack() call throw instead of actually acking — a
+     * Makes the next ack() call throw instead of actually acking; a
      * real backend's own ack() can genuinely fail (a dropped connection,
      * for one), needed to exercise the case where QueueWorker's own
      * finally block is reached before the durable transition itself
@@ -84,7 +84,7 @@ final class InMemoryQueue implements ClearableQueueInterface
      * Stores a job as though $completedAttempts deliveries had already
      * been spent on it, so a test can observe what the worker does at a
      * high attempt number without driving that many iterations. push()
-     * cannot take this — its signature is QueueInterface's — and a real
+     * cannot take this (its signature is QueueInterface's), and a real
      * backend reaches the same state by counting deliveries, which is
      * exactly what is being skipped here.
      */

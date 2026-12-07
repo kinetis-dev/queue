@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kinetis\Queue;
 
 /**
- * A marker interface only — deliberately no `handle()` method declared
+ * A marker interface only, deliberately no `handle()` method declared
  * here, unlike Kinetis\Migrations\Migration's fixed-signature up()/down().
  * A migration's up() always takes exactly one dependency
  * (MysqlLink|PostgresLink), so a real interface method works; a job's
@@ -18,7 +18,7 @@ namespace Kinetis\Queue;
  * Dispatcher/McpDispatcher already use for exactly this reason.
  *
  * Every constructor parameter must correspond to a same-named property
- * JobSerializer can read back — see that class's docblock — since a job
+ * JobSerializer can read back (see that class's docblock), since a job
  * is constructed on one process and reconstructed on a different one
  * later, with only its constructor's own data surviving the round trip.
  */

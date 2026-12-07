@@ -45,7 +45,7 @@ use RuntimeException;
 final class QueueWorkerTest extends TestCase
 {
     /**
-     * Telemetry::global() is a real per-process singleton — any test that
+     * Telemetry::global() is a real per-process singleton; any test that
      * swaps in a custom backend must restore a clean one afterward, or a
      * later, unrelated test would silently observe it.
      */
@@ -104,7 +104,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * KINETIS-64: QueueInterface::pop()'s own 0 means "block with no
-     * deadline at all" — genuinely useful for a one-shot pop(), but
+     * deadline at all", genuinely useful for a one-shot pop(), but
      * handed to run()'s own loop it would trap the worker inside pop()
      * forever on an idle queue, since SIGTERM/SIGINT only sets a flag
      * the loop can never get back to checking. run() must reject it
@@ -123,7 +123,7 @@ final class QueueWorkerTest extends TestCase
      * timeout must reject before pop() is ever reached, not merely
      * before the loop happens to call it a first time in practice.
      * SequencedPopQueue's own pop() would throw a RuntimeException if it
-     * were ever invoked here — this test never catches that type, only
+     * were ever invoked here; this test never catches that type, only
      * the validation's own InvalidArgumentException, so a broken
      * validate-before-I/O ordering would surface as this test failing
      * with the wrong exception rather than silently passing.
@@ -147,7 +147,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * run()'s own $pollTimeoutSeconds/$queues arguments must reach
-     * QueueInterface::pop() unchanged on every call — proven
+     * QueueInterface::pop() unchanged on every call, proven
      * deterministically (no sleep, no signal) by having the one job
      * popped call stop() from inside its own handle(): the loop's next
      * `while` check then exits before a second pop() would ever happen,
@@ -176,7 +176,7 @@ final class QueueWorkerTest extends TestCase
     /**
      * The other half of the same proof: once a pop() with a finite
      * timeout returns and the job it carried calls stop(), the loop must
-     * not call pop() again — deterministic, since SequencedPopQueue's
+     * not call pop() again, deterministic, since SequencedPopQueue's
      * one real job is consumed on the very first call, with nothing left
      * in its outcomes for a second call to find.
      */
@@ -297,7 +297,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * A backend answers a settlement with StaleJobHandleException when
-     * the delivery the handle names is over — settled through another
+     * the delivery the handle names is over: settled through another
      * call, or reclaimed once its reservation expired and handed on.
      * Nothing this worker asked for was written, and another worker may
      * be running the same job, so the loss is reported at warning level
@@ -492,8 +492,8 @@ final class QueueWorkerTest extends TestCase
         $queue->push(new FailingJob('boom'), maxAttempts: 2);
 
         $worker = new QueueWorker($app, $queue);
-        $worker->processNext(); // attempt 1 of 2 — released
-        $worker->processNext(); // attempt 2 of 2 — given up on
+        $worker->processNext(); // attempt 1 of 2: released
+        $worker->processNext(); // attempt 2 of 2: given up on
 
         self::assertCount(1, $queue->released);
         self::assertCount(1, $queue->failed);
@@ -504,8 +504,8 @@ final class QueueWorkerTest extends TestCase
         $queue = new InMemoryQueue();
         $queue->push(new FailingJob('boom')); // no per-job maxAttempts
 
-        // Bare 2-arg construction — QueueWorker's own built-in default,
-        // not an explicitly-passed one — proving unlimited retries are
+        // Bare 2-arg construction (QueueWorker's own built-in default,
+        // not an explicitly-passed one), proving unlimited retries are
         // unreachable even by omission, not just discouraged.
         (new QueueWorker($this->app(), $queue))->processNext();
 
@@ -617,7 +617,7 @@ final class QueueWorkerTest extends TestCase
      * The doubling stops at the ceiling rather than running away. Three
      * jobs seeded at consecutive attempt numbers straddle it in one
      * list: the last delay still doubling, the last one under the cap,
-     * and the first the cap takes over — a formula that moved the
+     * and the first the cap takes over; a formula that moved the
      * ceiling by one step could not produce all three.
      */
     public function test_the_retry_delay_is_capped_rather_than_doubling_without_limit(): void
@@ -662,7 +662,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * The attempt that just failed is 1-indexed, so the first failure
-     * waits the base itself — not twice it, and not nothing.
+     * waits the base itself, not twice it, and not nothing.
      */
     public function test_the_first_failure_waits_exactly_the_base_delay(): void
     {
@@ -702,7 +702,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * A final attempt calls fail(), which takes no delay, so nothing
-     * about the schedule may appear on the line describing it — a
+     * about the schedule may appear on the line describing it; a
      * retryDelaySeconds there would tell an operator to wait for a job
      * that is never coming back.
      */
@@ -1049,7 +1049,7 @@ final class QueueWorkerTest extends TestCase
         self::assertSame(JobSettlement::Ack, $log->settlementLost[0]->operation);
         self::assertNull(
             $log->settlementLost[0]->failure,
-            'handle() returned — losing the delivery is not the job failing',
+            'handle() returned; losing the delivery is not the job failing',
         );
     }
 
@@ -1073,7 +1073,7 @@ final class QueueWorkerTest extends TestCase
     }
 
     /**
-     * The job's span closes either way — an unclosed span is worse than
+     * The job's span closes either way; an unclosed span is worse than
      * one carrying the wrong exception. Which exception it carries is
      * the distinction: a stale ack has no other failure to report, so
      * the lost settlement is the failure; a stale release/fail keeps the
@@ -1207,7 +1207,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * A throwing lifecycle-event listener must never be able to reclassify
-     * a job's already-durable outcome — the transition already happened
+     * a job's already-durable outcome; the transition already happened
      * before the listener ran.
      */
     public function test_a_throwing_JobSucceeded_listener_leaves_exactly_one_ack_and_no_release_or_fail(): void
@@ -1258,7 +1258,7 @@ final class QueueWorkerTest extends TestCase
 
         $errors = array_values(array_filter($logger->entries, static fn (array $e): bool => $e['level'] === 'error'));
         // One entry for the real job failure, one for the listener's own
-        // failure — both are genuine anomalies, neither replaces the other.
+        // failure; both are genuine anomalies, neither replaces the other.
         self::assertCount(2, $errors);
         self::assertTrue(
             array_any($errors, static fn (array $e): bool => str_contains($e['message'], 'JobReleased')),
@@ -1316,7 +1316,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * The durable-transition guarantee is not merely moved to the event
-     * system — a throwing telemetry backend must be contained the exact
+     * system; a throwing telemetry backend must be contained the exact
      * same way.
      */
     public function test_a_throwing_telemetry_backend_does_not_prevent_ack_from_succeeding(): void
@@ -1339,7 +1339,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * jobStarted() runs inside processNext()'s own try/finally, wrapped
-     * in runBestEffort() — a throwing telemetry backend there must not
+     * in runBestEffort(); a throwing telemetry backend there must not
      * escape processNext(), leak the RequestScope the finally block
      * disposes, or leave the popped job with no transition at all. The
      * job still runs, gets its one correct transition, its scope is
@@ -1371,12 +1371,12 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * JobSerializer::redact() already fails closed when the job's own
-     * class no longer autoloads — but reflecting a class whose autoload
+     * class no longer autoloads, but reflecting a class whose autoload
      * itself throws (a broken class file, a broken autoloader) is a
      * harder case redact() cannot detect in advance. Preparing the
      * failure log/event data must never block fail() from actually
      * running, and the fallback used when it does must genuinely be
-     * fully redacted — not just present — in both the log entry and the
+     * fully redacted (not just present) in both the log entry and the
      * lifecycle event. A real, unforced throwing autoloader is used here
      * rather than mocking redact() itself, since PHP genuinely propagates
      * an autoloader's own exception out of class_exists()/new.
@@ -1398,7 +1398,7 @@ final class QueueWorkerTest extends TestCase
 
         $autoloader = static function (string $class) use ($unloadableClass): void {
             if ($class === $unloadableClass) {
-                throw new RuntimeException('Simulated autoload failure — the class file itself is broken.');
+                throw new RuntimeException('Simulated autoload failure: the class file itself is broken.');
             }
         };
         spl_autoload_register($autoloader);
@@ -1437,7 +1437,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * The real-failure log line runs contained, ahead of release()/
-     * fail() — a broken logger there must not be able to block the
+     * fail(); a broken logger there must not be able to block the
      * transition it's describing from actually running.
      */
     public function test_a_throwing_logger_reporting_the_real_failure_does_not_block_the_fail_transition(): void
@@ -1500,7 +1500,7 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * By the time disposeScope() runs, ack() has already made the job's
-     * outcome durable — a disposal failure on top of that must never
+     * outcome durable; a disposal failure on top of that must never
      * trigger a second transition, never escape processNext(), and must
      * still let RequestScope::dispose()'s own "every callback runs, even
      * after an earlier one throws" guarantee run to completion.
@@ -1519,7 +1519,7 @@ final class QueueWorkerTest extends TestCase
         $result = (new QueueWorker($app, $queue))->processNext();
 
         self::assertTrue($result, 'a disposal failure must not escape processNext()');
-        self::assertSame([1], $queue->acked, 'the job succeeded — ack() already ran before disposal');
+        self::assertSame([1], $queue->acked, 'the job succeeded; ack() already ran before disposal');
         self::assertSame([], $queue->released);
         self::assertSame([], $queue->failed);
 
@@ -1552,8 +1552,8 @@ final class QueueWorkerTest extends TestCase
     }
 
     /**
-     * run()'s own persistent loop specifically — not just two direct
-     * processNext() calls — must survive a disposal failure exactly the
+     * run()'s own persistent loop specifically (not just two direct
+     * processNext() calls) must survive a disposal failure exactly the
      * same way it already survives a job failure (see
      * test_run_returns_once_stopped_and_finishes_the_job_in_flight).
      */
@@ -1574,7 +1574,7 @@ final class QueueWorkerTest extends TestCase
 
         // Both jobs ran to completion: the first's disposal failure never
         // stopped run()'s loop from reaching the second, which is itself
-        // what triggered the stop signal — the job in flight when stop()
+        // what triggered the stop signal; the job in flight when stop()
         // is called still finishes, the same as
         // test_run_returns_once_stopped_and_finishes_the_job_in_flight.
         self::assertSame(['after the disposal failure'], $app->get(Recorder::class)->messages);
@@ -1585,7 +1585,7 @@ final class QueueWorkerTest extends TestCase
      * The dual-failure case: the job itself fails (so release()/fail()
      * is the real, already-durable transition) and disposal also fails.
      * The disposal failure must never trigger a second transition or
-     * escape processNext() — it is logged separately, alongside the
+     * escape processNext(); it is logged separately, alongside the
      * job's own real failure, and the later dispose callback still runs.
      */
     public function test_a_failing_jobs_disposal_failure_does_not_escape_processNext_and_is_logged_alongside_the_real_failure(): void
@@ -1602,7 +1602,7 @@ final class QueueWorkerTest extends TestCase
         $result = (new QueueWorker($app, $queue))->processNext();
 
         self::assertTrue($result, 'a disposal failure must not escape processNext()');
-        self::assertSame([1], $queue->failed, 'the job\'s own failure exhausted its one attempt — fail() already ran before disposal');
+        self::assertSame([1], $queue->failed, 'the job\'s own failure exhausted its one attempt; fail() already ran before disposal');
         self::assertSame([], $queue->released);
         self::assertSame([], $queue->acked);
 
@@ -1612,7 +1612,7 @@ final class QueueWorkerTest extends TestCase
 
         $errors = array_values(array_filter($logger->entries, static fn (array $e): bool => $e['level'] === 'error'));
         // One entry for the job's own real failure, one for the
-        // disposal failure — neither replaces the other.
+        // disposal failure; neither replaces the other.
         self::assertCount(2, $errors);
         self::assertTrue(
             array_any($errors, static fn (array $e): bool => str_contains($e['message'], 'the job itself failed')),
@@ -1647,12 +1647,12 @@ final class QueueWorkerTest extends TestCase
 
     /**
      * processNext()'s finally block is also reached when handleSuccess()
-     * itself throws — the backend's own ack() call failing — before the
+     * itself throws (the backend's own ack() call failing) before the
      * durable transition ever completes, not only after. Disposal must
      * still be attempted and contained (never a second transition,
      * never allowed to replace the real, already-in-flight failure), but
      * the transition failure itself is the real outcome here and is left
-     * to propagate exactly as it always would have — disposeScope()
+     * to propagate exactly as it always would have; disposeScope()
      * only ever protects against a cleanup failure corrupting it, it
      * never contains the transition failure itself.
      */
@@ -1678,19 +1678,19 @@ final class QueueWorkerTest extends TestCase
             $threw = $e;
         }
 
-        self::assertNotNull($threw, 'the transition failure itself is the real, escaping outcome — processNext() does not swallow it');
+        self::assertNotNull($threw, 'the transition failure itself is the real, escaping outcome; processNext() does not swallow it');
         self::assertSame('ack() itself failed', $threw->getMessage());
 
         self::assertSame([], $queue->acked, 'ack() itself threw, so no transition was ever recorded as completed');
         self::assertSame([], $queue->released);
-        self::assertSame([], $queue->failed, 'disposal never triggers a transition of its own — no second attempt through any path');
+        self::assertSame([], $queue->failed, 'disposal never triggers a transition of its own, no second attempt through any path');
 
         self::assertTrue(DisposalCallbackHolder::$secondRan, 'disposal is still attempted, and every callback still runs, even with a different failure already in flight');
         self::assertNotNull(CapturedScopeHolder::$scope);
         self::assertTrue(CapturedScopeHolder::$scope->isDisposed());
 
         $errors = array_values(array_filter($logger->entries, static fn (array $e): bool => $e['level'] === 'error'));
-        self::assertCount(1, $errors, 'only the disposal failure is logged here — the transition failure propagates as the real exception rather than being logged and swallowed');
+        self::assertCount(1, $errors, 'only the disposal failure is logged here; the transition failure propagates as the real exception rather than being logged and swallowed');
         self::assertStringContainsString('dispose callback failed', $errors[0]['message']);
         self::assertSame(
             ['class' => DisposalFailingJob::class, 'queue' => 'default', 'attempts' => 1],
@@ -1701,7 +1701,7 @@ final class QueueWorkerTest extends TestCase
     /**
      * A durable backend's own pop() throws MalformedJobSettledException
      * once it has already permanently removed a reserved-but-malformed
-     * message (see that exception's own docblock) — processNext() must
+     * message (see that exception's own docblock); processNext() must
      * report the item as consumed (true), log it, and touch neither a
      * fresh RequestScope-scoped resource nor job telemetry, since there
      * was never a real job to run any of that for.
@@ -1719,22 +1719,22 @@ final class QueueWorkerTest extends TestCase
 
         $result = (new QueueWorker($app, $queue))->processNext();
 
-        self::assertTrue($result, 'a settled malformed message is reported the same way a real processed job is — something was consumed, not "nothing was there"');
+        self::assertTrue($result, 'a settled malformed message is reported the same way a real processed job is: something was consumed, not "nothing was there"');
 
         $warnings = array_values(array_filter($logger->entries, static fn (array $e): bool => $e['level'] === 'warning'));
         self::assertCount(1, $warnings);
         self::assertStringContainsString('malformed job on queue "default"', $warnings[0]['message']);
         self::assertInstanceOf(MalformedQueuedJobDataException::class, $warnings[0]['context']['exception']);
 
-        self::assertSame([], $telemetry->calls, 'no jobStarted()/jobFinished() call — there was never a real job for either to describe');
+        self::assertSame([], $telemetry->calls, 'no jobStarted()/jobFinished() call; there was never a real job for either to describe');
         self::assertSame([], $queue->acked);
         self::assertSame([], $queue->released);
-        self::assertSame([], $queue->failed, 'the backend already settled the message itself before throwing — processNext() has no QueuedJob to call ack()/release()/fail() with here');
+        self::assertSame([], $queue->failed, 'the backend already settled the message itself before throwing; processNext() has no QueuedJob to call ack()/release()/fail() with here');
     }
 
     /**
      * The worker loop itself never sees the malformed-settle outcome as
-     * anything but "one iteration done" — run() calls processNext()
+     * anything but "one iteration done": run() calls processNext()
      * again immediately, and a real job queued behind the malformed one
      * is picked up and processed normally.
      */
@@ -1762,7 +1762,7 @@ final class QueueWorkerTest extends TestCase
     }
 
     /**
-     * "A throwing/missing logger cannot replace the outcome" — the
+     * "A throwing/missing logger cannot replace the outcome": the
      * malformed-message outcome (settled, reported as consumed) is
      * identical whether logging succeeds or the logger itself throws;
      * the failing log call is contained the same way every other
@@ -1780,12 +1780,12 @@ final class QueueWorkerTest extends TestCase
         $result = (new QueueWorker($app, $queue))->processNext();
 
         self::assertTrue($result, 'the logger throwing must not turn a settled malformed message into a different, escaping outcome');
-        self::assertNotEmpty($logger->entries, 'the attempt to log was made — it just failed');
+        self::assertNotEmpty($logger->entries, 'the attempt to log was made; it just failed');
     }
 
     /**
-     * An ordinary transport/infrastructure failure from pop() — a
-     * dropped connection, a backend genuinely unreachable — is a
+     * An ordinary transport/infrastructure failure from pop() (a
+     * dropped connection, a backend genuinely unreachable) is a
      * different exception type entirely from
      * MalformedJobSettledException and is never caught by the
      * malformed-job containment; it propagates and stops the worker

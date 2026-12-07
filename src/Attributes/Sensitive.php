@@ -13,7 +13,7 @@ use Attribute;
  * routinely carries a token, an email address, or customer data that has
  * no business in a log aggregator. A marked parameter is written as
  * JobSerializer::REDACTED there instead, while every unmarked one is
- * logged as-is — so the entry stays useful for tracing what failed. The
+ * logged as-is, so the entry stays useful for tracing what failed. The
  * same applies to Events\JobFailedPermanently and to anything a command
  * prints about a recorded failed job.
  *

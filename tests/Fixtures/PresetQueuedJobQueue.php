@@ -9,7 +9,7 @@ use Kinetis\Queue\QueuedJob;
 use Kinetis\Queue\QueueInterface;
 
 /**
- * Hands back exactly one caller-supplied QueuedJob, once — for a test
+ * Hands back exactly one caller-supplied QueuedJob, once, for a test
  * that needs to control the popped job's raw shape directly (a class
  * name that deliberately can't autoload, a specific attempts/maxAttempts
  * pair) rather than going through a real Job instance and
@@ -36,7 +36,7 @@ final class PresetQueuedJobQueue implements QueueInterface
 
     public function push(Job $job, int $delaySeconds = 0, string $queue = 'default', ?int $maxAttempts = null): void
     {
-        // Not needed by this fixture — the one job it ever hands back is
+        // Not needed by this fixture; the one job it ever hands back is
         // supplied directly to the constructor.
     }
 

@@ -8,7 +8,7 @@ use Kinetis\Container\RequestScope;
 use Kinetis\Queue\Attributes\Sensitive;
 
 /**
- * The job QueuedListenerInvoker pushes for a ShouldQueue listener —
+ * The job QueuedListenerInvoker pushes for a ShouldQueue listener:
  * plain data only (class-strings, the event's serialized constructor
  * arguments), reconstructing both the listener and the event on the
  * worker side.

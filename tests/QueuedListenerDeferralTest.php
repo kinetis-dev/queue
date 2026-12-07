@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The end-to-end proof the class-string invoker seam exists for: a
  * ShouldQueue listener's own constructor never runs in the producer
- * process that dispatches the event — only once, later, in whatever
+ * process that dispatches the event, only once, later, in whatever
  * process actually pops and executes the resulting job.
  */
 final class QueuedListenerDeferralTest extends TestCase
@@ -40,7 +40,7 @@ final class QueuedListenerDeferralTest extends TestCase
 
         $producer->createRequestScope()->get(EventDispatcher::class)->dispatch(new TestEvent('hello'));
 
-        // The producer process never constructed the listener at all —
+        // The producer process never constructed the listener at all;
         // only its class name reached the queue.
         self::assertSame(0, ConstructionCountingListener::$constructions);
 
@@ -52,7 +52,7 @@ final class QueuedListenerDeferralTest extends TestCase
         $job = JobSerializer::deserializeJob($queuedJob->class, $queuedJob->args);
         self::assertInstanceOf(InvokeListenerJob::class, $job);
 
-        // A separate AppScope stands in for the worker process — the
+        // A separate AppScope stands in for the worker process; the
         // listener is resolved fresh here, never sharing the producer's
         // own container.
         $worker = new AppScope();

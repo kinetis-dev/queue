@@ -9,8 +9,8 @@ use Kinetis\Queue\Job;
 use RuntimeException;
 
 /**
- * Succeeds, but registers two onDispose callbacks on its own scope — the
- * first always throws, the second records that it ran — proving
+ * Succeeds, but registers two onDispose callbacks on its own scope (the
+ * first always throws, the second records that it ran), proving
  * QueueWorker's own disposal containment (see QueueWorker::
  * disposeScope()) composes with RequestScope::dispose()'s existing
  * "every callback runs, even after an earlier one throws" guarantee, not

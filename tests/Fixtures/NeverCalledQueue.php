@@ -10,7 +10,7 @@ use Kinetis\Queue\QueuedJob;
 use LogicException;
 
 /**
- * Every method throws immediately — a stronger proof that a caller never
+ * Every method throws immediately, a stronger proof that a caller never
  * reaches the real queue backend at all than checking a call counter
  * after the fact would be: a broken validation-before-side-effects
  * ordering surfaces as this exception, not a silently-passing assertion.

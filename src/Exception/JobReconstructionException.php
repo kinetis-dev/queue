@@ -9,7 +9,7 @@ use Throwable;
 
 /**
  * A stored payload names a class or arguments the current code no longer
- * matches — schema drift between the process that pushed the job and the
+ * matches: schema drift between the process that pushed the job and the
  * one popping it. Distinct from MalformedQueuedJobDataException, which is
  * corrupted storage rather than a signature that moved.
  */
@@ -37,7 +37,7 @@ final class JobReconstructionException extends RuntimeException
 
     /**
      * The stored value for $parameter cannot become the type that
-     * parameter declares — an enum case that no longer exists, an
+     * parameter declares: an enum case that no longer exists, an
      * unparseable date string.
      *
      * Names the class and the argument and nothing else, with no
@@ -52,7 +52,7 @@ final class JobReconstructionException extends RuntimeException
 
     public static function constructionFailed(string $class, Throwable $previous): self
     {
-        return new self("Cannot reconstruct \"{$class}\": its constructor threw — {$previous->getMessage()}", previous: $previous);
+        return new self("Cannot reconstruct \"{$class}\": its constructor threw: {$previous->getMessage()}", previous: $previous);
     }
 
     /**

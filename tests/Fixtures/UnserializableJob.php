@@ -8,7 +8,7 @@ use Kinetis\Queue\Job;
 
 /**
  * $name is computed into $greeting in the constructor body, not stored
- * as a same-named property — JobSerializer has nothing to read back for
+ * as a same-named property; JobSerializer has nothing to read back for
  * it.
  */
 final class UnserializableJob implements Job

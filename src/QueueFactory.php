@@ -9,7 +9,7 @@ use Kinetis\Config\Config;
 use Kinetis\Queue\Exception\QueueUnavailableException;
 
 /**
- * Builds the queue backend a named connection selects — the one shared
+ * Builds the queue backend a named connection selects, the one shared
  * construction path behind this package's `PackageBootstrap` (binding
  * `QueueInterface` for application-side `push()`),
  * `queue:work --connection=<name>`, and an application building several
@@ -20,22 +20,22 @@ use Kinetis\Queue\Exception\QueueUnavailableException;
  * for `default`, `QUEUE_JOBS_CONNECTION` for `jobs`) picks the backend,
  * and the same name selects that backend's own scoped keys. A named
  * selector has no fallback to the unscoped one, and none of them has a
- * default — the same reasoning `kinetis/migrations` applies to
+ * default, the same reasoning `kinetis/migrations` applies to
  * `DB_CONNECTION`: guessing wrong would run against the wrong backend
  * with no warning at all. Like the database bridge's factory, this
  * class does not validate the name; a caller taking it from outside the
  * application does.
  *
- * Every backend lives in its own package — `redis` and `sql` are exactly
+ * Every backend lives in its own package; `redis` and `sql` are exactly
  * as optional as `sqs`/`rabbitmq`; this class never depends on any of
  * the four directly, only on the `class_exists()`-gated factory class
  * each one exposes, the same pattern `RuntimeDetector` uses for the
  * optional `kinetis/bref-adapter`. `kinetis/queue` itself only carries
- * `QueueInterface`, the worker, the CLI commands, and this dispatcher —
+ * `QueueInterface`, the worker, the CLI commands, and this dispatcher;
  * an application wanting Redis or SQL installs `kinetis/queue-redis`/
  * `kinetis/queue-sql` explicitly, the same as SQS or RabbitMQ.
  *
- * The return type is `QueueInterface` — the contract every backend
+ * The return type is `QueueInterface`, the contract every backend
  * honors identically. Capabilities beyond it vary by backend and are
  * declared by separate interfaces, so a caller needing one checks for it
  * on the returned instance (`ClearableQueueInterface`, which the `sqs`
@@ -74,8 +74,8 @@ final class QueueFactory
 
     /**
      * One call site per backend (see fromConfig()), each passing its own
-     * single factory-class constant — never a union of all four at once
-     * — which is what keeps this file's own PHPStan run from resolving
+     * single factory-class constant (never a union of all four at once),
+     * which is what keeps this file's own PHPStan run from resolving
      * the class_exists() check below as something it can already prove
      * false for every branch simultaneously, the same false positive a
      * combined array/match of all four constants at once would produce.

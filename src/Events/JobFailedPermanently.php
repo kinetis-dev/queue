@@ -13,11 +13,11 @@ use Throwable;
  *
  * $failedJobId names the record a bound
  * {@see \Kinetis\Queue\FailedJobRecorderInterface} wrote before that
- * deletion — kinetis/queue-failed-jobs' `queue:retry` and `queue:forget`
+ * deletion; kinetis/queue-failed-jobs' `queue:retry` and `queue:forget`
  * take it. It is null when no recorder is bound, and then this event and
  * the log entry that fires alongside it are the only record of the job.
  *
- * $args is the same redacted array the log entry carries — every
+ * $args is the same redacted array the log entry carries: every
  * constructor parameter marked #[Kinetis\Queue\Attributes\Sensitive]
  * comes through as a fixed placeholder, not the real value.
  *

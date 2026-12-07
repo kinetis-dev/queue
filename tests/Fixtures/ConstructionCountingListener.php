@@ -9,7 +9,7 @@ use Kinetis\Events\ShouldQueue;
 
 /**
  * A real, observable proof that this class is constructed exactly when
- * expected and never before — $constructions is a plain static counter
+ * expected and never before; $constructions is a plain static counter
  * (an accepted NoStaticPropertiesRule exception for test fixtures),
  * reset by each test before use.
  */

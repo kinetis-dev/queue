@@ -12,11 +12,11 @@ use Throwable;
 
 /**
  * Every hook is a no-op, matching NullTelemetry, except jobStarted()/
- * jobFinished()/jobPushEnded()/jobPushStarted() — each toggleable to
+ * jobFinished()/jobPushEnded()/jobPushStarted(), each toggleable to
  * throw, so a test can prove QueueWorker's and SyncQueue's own handling
  * of a broken telemetry backend without needing the real, unavailable
  * kinetis/telemetry package installed. Framework's own Telemetry facade
- * already contains every hook failure regardless — these tests exist to
+ * already contains every hook failure regardless; these tests exist to
  * prove that containment actually reaches this package's real call
  * sites, not to duplicate framework's own facade-level coverage.
  * throwOnJobPushStarted specifically also doubles as an ordering proof:

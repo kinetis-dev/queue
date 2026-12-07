@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kinetis\Queue;
 
 /**
- * Discarding every job waiting on a queue — a capability a backend has
+ * Discarding every job waiting on a queue: a capability a backend has
  * only when it can do exactly that and nothing wider.
  *
  * SyncQueue, RedisQueue, SqlQueue and RabbitMqQueue declare this;
@@ -31,7 +31,7 @@ interface ClearableQueueInterface extends QueueInterface
      * never affected.
      *
      * The return value is what this call removed, not a size() taken
-     * alongside it — a queue accepts pushes throughout, so the two are
+     * alongside it; a queue accepts pushes throughout, so the two are
      * separate observations of a moving number.
      *
      * Destructive and unrecoverable: there is no dead-letter copy.

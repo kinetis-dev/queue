@@ -361,7 +361,7 @@ final class QueueContractTest extends TestCase
 
     /**
      * A JSON list decodes to an integer-keyed array, which no real push()
-     * ever writes — JobSerializer keys args by constructor parameter
+     * ever writes; JobSerializer keys args by constructor parameter
      * name. Left unrejected it would reach reconstruct() as an ordinary
      * job failure and burn every retry on a payload that can never
      * succeed.
@@ -477,7 +477,7 @@ final class QueueContractTest extends TestCase
             throw new RuntimeException('a programming defect, not a data problem');
         }];
         yield 'an error' => [static function (): never {
-            throw new Error('Call to undefined method — a decoder defect, not a data problem.');
+            throw new Error('Call to undefined method: a decoder defect, not a data problem.');
         }];
     }
 

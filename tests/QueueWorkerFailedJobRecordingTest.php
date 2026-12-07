@@ -21,7 +21,7 @@ use RuntimeException;
 /**
  * The exhausted path with a FailedJobRecorderInterface bound: record()
  * is a durable write ahead of fail(), so a job given up on is held by
- * the backend, recorded, or both — never neither.
+ * the backend, recorded, or both, never neither.
  */
 final class QueueWorkerFailedJobRecordingTest extends TestCase
 {

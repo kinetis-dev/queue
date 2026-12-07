@@ -8,7 +8,7 @@ use Kinetis\Queue\JobSettlement;
 use RuntimeException;
 
 /**
- * A settlement named a delivery the backend no longer holds — already
+ * A settlement named a delivery the backend no longer holds: already
  * settled through another call, or reclaimed once its reservation
  * expired. Nothing was written.
  *
@@ -30,7 +30,7 @@ final class StaleJobHandleException extends RuntimeException
     {
         return new self(
             $operation,
-            "{$operation->value}() found no live reservation for this delivery on the \"{$queue}\" queue — it was "
+            "{$operation->value}() found no live reservation for this delivery on the \"{$queue}\" queue; it was "
             . 'already settled through another call, or reclaimed after its reservation expired. Nothing was written.',
         );
     }

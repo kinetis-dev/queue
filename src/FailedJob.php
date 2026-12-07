@@ -10,7 +10,7 @@ namespace Kinetis\Queue;
  * final attempt threw.
  *
  * $connection is the `--connection` value `queue:work` ran with, or null
- * when it ran the bound QueueInterface — the same two targets a retry
+ * when it ran the bound QueueInterface, the same two targets a retry
  * can push onto. $args is the raw JobSerializer form, #[Sensitive]
  * values included, because a retry has to reconstruct the job;
  * {@see Attributes\Sensitive} governs what is logged, not what is stored.

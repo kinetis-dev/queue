@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Drives QueueInterface::pop()/ack()/release()/fail() in a loop — a
+ * Drives QueueInterface::pop()/ack()/release()/fail() in a loop, a
  * persistent-worker loop of the same shape as FrankenPhpAdapter's
  * request loop, consuming jobs instead of HTTP requests.
  *
@@ -29,14 +29,14 @@ use Throwable;
  * process picks up. Every initializer registered through
  * AppScope::onRequestScopeCreated() runs on each scope, so the cleanup
  * one registers runs when that job ends. The scope is disposed and
- * gc_collect_cycles() runs after every job — a queue worker
+ * gc_collect_cycles() runs after every job; a queue worker
  * is a persistent process by definition.
  *
  * A job's handle() is invoked via JobInvoker, the same invocation
  * SyncQueue uses for its inline push().
  *
  * **Each popped delivery gets exactly one durable transition.** Only the
- * job itself — deserializeJob() plus invoke() — decides which:
+ * job itself (deserializeJob() plus invoke()) decides which:
  * ack() when it returns, fail() when it throws with QueuedJob::$attempts
  * at the effective cap, release() otherwise. Everything that merely
  * observes that outcome (telemetry, the lifecycle events, the log lines)
@@ -54,11 +54,11 @@ use Throwable;
  * and the exception propagates, leaving the job with the backend to be
  * redelivered once its reservation expires. A job the worker gives up on
  * is therefore always either still held by the backend or recorded,
- * possibly both — never neither. The worker never removes a record, so a
+ * possibly both, never neither. The worker never removes a record, so a
  * stale or throwing fail() leaves it in place.
  *
  * **A reservation is renewed while its job runs.** A backend that
- * declares RenewableQueueInterface — Redis, SQL and SQS — gets a
+ * declares RenewableQueueInterface (Redis, SQL and SQS) gets a
  * DeliveryHeartbeat for the duration of invoke(): one unreferenced
  * Revolt repeat watcher at half the backend's visibility window, fenced
  * on the delivery's own receipt, joined before anything is settled. A
@@ -67,19 +67,19 @@ use Throwable;
  * stays at-least-once: a worker that dies stops renewing and the window
  * still expires. A handler that never yields to the event loop is never
  * renewed, because nothing can interrupt it. A failed renewal call
- * decides nothing — failures are counted, the last one is logged once
+ * decides nothing: failures are counted, the last one is logged once
  * after the settlement attempt, and the loop carries on. An in-flight
  * renewal the worker cannot join is the one exception: quiescence was
  * never established, so that failure propagates and the delivery is not
  * settled at all.
  *
- * A throwing job does not stop or escape the loop — the same "one bad
+ * A throwing job does not stop or escape the loop: the same "one bad
  * unit of work must not crash a long-running process" reasoning behind
  * ExceptionHandlerMiddleware. Neither does a transition the backend
  * rejects as stale: the delivery is over, so no
  * JobSucceeded/JobReleased/JobFailedPermanently is dispatched and
  * Events\JobSettlementLost reports what actually happened. Every other
- * exception from ack()/release()/fail() propagates — a backend refusing
+ * exception from ack()/release()/fail() propagates; a backend refusing
  * writes is not a settled job, and stopping is the correct answer.
  *
  * $defaultMaxAttempts is the cap for a job that set none at push() time;
@@ -100,8 +100,8 @@ use Throwable;
  * a deploy never kills a worker mid-job and strands it in the backend's
  * reserved state. Those two are the only signals
  * listenForShutdownSignals() registers: a supervisor sending any other
- * one — a container whose image declares a different STOPSIGNAL, as the
- * official PHP FPM images do — ends the process where it stands
+ * one (a container whose image declares a different STOPSIGNAL, as the
+ * official PHP FPM images do) ends the process where it stands
  * instead. Which signal a deployment sends is the deployment's to
  * choose; see {@link https://kinetis.dev/docs/queue.html}.
  */
@@ -122,7 +122,7 @@ final class QueueWorker
 
     /**
      * The highest exponent the doubling uses. Past it every delay is the
-     * ceiling anyway — even a base of 1 clears 900 by then — so this
+     * ceiling anyway (even a base of 1 clears 900 by then), so this
      * changes no result a deployment can ask for. What it buys is that
      * the arithmetic stays in integers on an unbounded attempt count,
      * rather than leaning on `2 **` saturating to INF and min() quietly
@@ -132,7 +132,7 @@ final class QueueWorker
 
     /**
      * The same queue again when it can extend a reservation, and null
-     * when it cannot — resolved once here rather than per job, since the
+     * when it cannot, resolved once here rather than per job, since the
      * backend a worker was built with never changes under it.
      */
     private readonly ?RenewableQueueInterface $renewableQueue;
@@ -196,7 +196,7 @@ final class QueueWorker
      * shutdown signal (or a stop() call) and the job in flight then has
      * finished.
      *
-     * @param list<string> $queues checked in priority order — see
+     * @param list<string> $queues checked in priority order; see
      *     QueueInterface::pop()
      */
     public function run(int $pollTimeoutSeconds = 5, array $queues = ['default']): void
@@ -225,7 +225,7 @@ final class QueueWorker
         if ($pollTimeoutSeconds < 1) {
             throw new InvalidArgumentException(
                 "\$pollTimeoutSeconds must be a positive number of seconds so the worker can periodically regain "
-                . "control to observe a shutdown signal — 0 would block pop() indefinitely on an idle queue. "
+                . "control to observe a shutdown signal; 0 would block pop() indefinitely on an idle queue. "
                 . "Got {$pollTimeoutSeconds}.",
             );
         }
@@ -263,7 +263,7 @@ final class QueueWorker
 
     /**
      * Async dispatch means a signal arriving mid-job sets the flag
-     * without interrupting the job — the loop reads it once that job has
+     * without interrupting the job; the loop reads it once that job has
      * been settled, which is what makes the shutdown safe rather than
      * merely quick.
      */
@@ -283,7 +283,7 @@ final class QueueWorker
     }
 
     /**
-     * Processes at most one job, returning whether one was found —
+     * Processes at most one job, returning whether one was found,
      * exposed separately from run() so a test or a process-N-then-exit
      * script can drive exactly one iteration.
      *
@@ -301,7 +301,7 @@ final class QueueWorker
             // The backend has already removed the poison message. Logged
             // from AppScope rather than a fresh RequestScope: no job ran,
             // so there is nothing job-scoped to resolve and no lifecycle
-            // event to fire. Reported as one queue item consumed — a
+            // event to fire. Reported as one queue item consumed: a
             // message was found and dealt with.
             $this->runBestEffort(fn (): mixed => $this->app->get(LoggerInterface::class)->warning(
                 $malformed->getMessage(),
@@ -338,7 +338,7 @@ final class QueueWorker
 
             // Started before the handler and joined before anything is
             // settled, so the delivery this worker is about to ack,
-            // release or fail is still the one it holds — and so no
+            // release or fail is still the one it holds, and so no
             // renewal can land after a delayed release and undo its
             // backoff. Nothing of it outlives this block: stop() either
             // establishes that or throws, and a throw from it skips the
@@ -374,7 +374,7 @@ final class QueueWorker
                 }
             } finally {
                 // In a finally so a settlement that throws still leaves
-                // the renewal trouble on the record — reported after the
+                // the renewal trouble on the record, reported after the
                 // settlement attempt, and never in place of its own
                 // exception.
                 $this->reportRenewalFailures($heartbeat, $queuedJob, $scope);
@@ -394,7 +394,7 @@ final class QueueWorker
      * that just failed, so the first failure waits the base itself and
      * each later one doubles. With the default base of 5 and four
      * attempts that is 5, 10 and 20 seconds before the fourth failure
-     * gives up — long enough to cross a dependency outage of the tens of
+     * gives up, long enough to cross a dependency outage of the tens of
      * seconds that motivated it.
      *
      * Deterministic, with no jitter: a delayed release is already spread
@@ -402,7 +402,7 @@ final class QueueWorker
      * schedule is what makes an operator's "it retries at 5, 10, 20" true.
      *
      * Private: handleFailure() is the only caller, and the schedule is
-     * observable where it matters — in the delay release() receives and
+     * observable where it matters: in the delay release() receives and
      * in the failure log line.
      */
     private function retryDelaySeconds(int $attempts): int
@@ -443,8 +443,8 @@ final class QueueWorker
         // A job that will be retried is still held by the backend with
         // its payload intact, so logging the arguments adds nothing
         // recoverable. Once the job is given up on they are the log's
-        // only account of it — a recorder, when bound, keeps the raw
-        // payload instead — and are redacted there per #[Sensitive]. redact()
+        // only account of it (a recorder, when bound, keeps the raw
+        // payload instead) and are redacted there per #[Sensitive]. redact()
         // already fails closed when the class no longer autoloads;
         // reflecting one that does can still throw, and that must not
         // reach the transition below, so it falls back to the same
@@ -504,7 +504,7 @@ final class QueueWorker
      * path holds the job for and is ignored by the other two, neither of
      * which leaves anything to become available again. Returns whether
      * the backend actually settled it: a transition rejected as stale
-     * wrote nothing, so no completion event may follow it —
+     * wrote nothing, so no completion event may follow it;
      * reportSettlementLost() takes over instead.
      * Every other exception from ack()/release()/fail() propagates.
      */
@@ -537,8 +537,8 @@ final class QueueWorker
 
     /**
      * The path a settlement takes when the backend rejects it as stale:
-     * the delivery is over — settled through another call, or reclaimed
-     * after its reservation expired — so nothing was written.
+     * the delivery is over (settled through another call, or reclaimed
+     * after its reservation expired), so nothing was written.
      *
      * The loop continues, because losing a delivery is a normal
      * consequence of at-least-once delivery rather than a reason to stop
@@ -547,7 +547,7 @@ final class QueueWorker
      * JobSettlementLost says what did, and a warning says it to an
      * operator with no listener registered.
      *
-     * Telemetry closes the span either way — an unclosed span is worse
+     * Telemetry closes the span either way; an unclosed span is worse
      * than one carrying the wrong exception. $failure is the job's own
      * exception on the release/fail paths and null on the ack path, so a
      * stale ack closes carrying $stale while a stale release/fail keeps
@@ -606,12 +606,12 @@ final class QueueWorker
 
     /**
      * The one line a failed renewal call produces, written after the
-     * settlement attempt — and after the lifecycle event too, when that
+     * settlement attempt, and after the lifecycle event too, when that
      * settlement succeeded. A renewal failure is not a job failure and
      * not a settlement failure: the handler ran, the delivery was
      * settled or the settlement's own exception is already propagating,
      * and all this adds is that the reservation may have lapsed while
-     * the job ran — which is why it is a log line rather than an event,
+     * the job ran, which is why it is a log line rather than an event,
      * an exception or a retry policy.
      *
      * A heartbeat the worker could not join never reaches this: that
@@ -653,7 +653,7 @@ final class QueueWorker
      * exception is still propagating if a transition itself failed. A
      * disposal failure must never escape and stop the loop, never trigger
      * a second transition (nothing here touches $this->queue), and never
-     * replace an exception already in flight — this method never throws,
+     * replace an exception already in flight; this method never throws,
      * so a `finally` calling it cannot silently do that.
      *
      * The logger is resolved from AppScope, not $scope: $scope is already
@@ -678,7 +678,7 @@ final class QueueWorker
     /**
      * Runs $action, whose failure must never affect a job's
      * already-decided outcome. Any exception is caught and, when $scope
-     * and $description are given, reported through the scope's logger —
+     * and $description are given, reported through the scope's logger,
      * itself run the same no-throw way, so a broken logger reporting an
      * observer's failure cannot escape either.
      *

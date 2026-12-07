@@ -81,7 +81,7 @@ final class JobSerializerTest extends TestCase
 
     /**
      * A class that no longer loads gives no way to tell which arguments
-     * are sensitive, so all of them go rather than none — the keys stay,
+     * are sensitive, so all of them go rather than none; the keys stay,
      * so the entry still shows the shape of the payload.
      */
     public function test_redact_redacts_every_argument_when_the_class_cannot_be_loaded(): void
@@ -137,7 +137,7 @@ final class JobSerializerTest extends TestCase
 
     /**
      * A subclass carries state the scalar timestamp cannot hold, so it
-     * is rejected rather than silently written as a plain date — and the
+     * is rejected rather than silently written as a plain date, and the
      * message says that, not the unrelated "nested inside an array"
      * reason a value reaching the same rejection from inside an array
      * gets.
@@ -333,7 +333,7 @@ final class JobSerializerTest extends TestCase
 
     /**
      * A rejection inside a #[Sensitive] argument names only that
-     * argument, never the path within it — unlike the test above, which
+     * argument, never the path within it, unlike the test above, which
      * names "payload.inner" directly. A map key nested inside a
      * #[Sensitive] value can itself be a secret.
      */
@@ -365,7 +365,7 @@ final class JobSerializerTest extends TestCase
     }
 
     /**
-     * deserialize() — the general, event-reconstruction path — is
+     * deserialize() (the general, event-reconstruction path) is
      * deliberately not required to implement Job at all.
      */
     public function test_deserialize_accepts_a_class_that_does_not_implement_job(): void
@@ -407,7 +407,7 @@ final class JobSerializerTest extends TestCase
     /**
      * A constructor that rejects what it was handed can quote it, so a
      * class supplied a #[Sensitive] argument gets neither the cause's
-     * message nor the cause itself — the class name is the whole report.
+     * message nor the cause itself; the class name is the whole report.
      */
     public function test_a_constructor_failure_carries_no_cause_when_an_argument_is_sensitive(): void
     {

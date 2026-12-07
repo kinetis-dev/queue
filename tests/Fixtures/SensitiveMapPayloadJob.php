@@ -8,7 +8,7 @@ use Kinetis\Queue\Attributes\Sensitive;
 use Kinetis\Queue\Job;
 
 /**
- * A #[Sensitive] argument whose own value is a map, not a scalar — for
+ * A #[Sensitive] argument whose own value is a map, not a scalar, for
  * proving a rejection nested inside it (a map key, or an unsupported
  * value behind one) never surfaces that nested detail in an exception
  * message, unlike an ordinary, unmarked map argument.

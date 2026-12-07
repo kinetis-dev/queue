@@ -10,7 +10,7 @@ use RuntimeException;
 
 /**
  * Validates a #[Sensitive] argument in its own constructor and quotes it
- * when rejecting it — what a job checking its own input routinely does.
+ * when rejecting it, which is what a job checking its own input routinely does.
  * That message and its exception are what must not reach a log through
  * the reconstruction failure.
  */

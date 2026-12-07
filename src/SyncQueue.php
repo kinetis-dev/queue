@@ -12,18 +12,18 @@ use Psr\Log\LogLevel;
 use Throwable;
 
 /**
- * Runs a job's handle() immediately, inline, in push() itself — no
+ * Runs a job's handle() immediately, inline, in push() itself, with no
  * separate worker process, useful for local development. pop() always
  * returns null (nothing is ever stored); ack()/release()/fail() are
  * no-ops, since QueueWorker only calls them after a non-null pop().
  *
- * No queue connection selector accepts it — there is nothing for a worker
+ * No queue connection selector accepts it; there is nothing for a worker
  * process to do against a backend that never stores anything. Construct
  * and register it in your own bootstrap instead, typically gated on
  * APP_ENV.
  *
  * A fresh RequestScope per push(), via the same
- * AppScope::createRequestScope() QueueWorker uses — not the caller's
+ * AppScope::createRequestScope() QueueWorker uses, not the caller's
  * active scope. A queued job runs in a separate process with
  * no shared scope, so reusing the caller's would let a job depend on
  * request-scoped state that is reachable in development and absent in
@@ -40,7 +40,7 @@ use Throwable;
  * even when the job throws.
  *
  * Disposal precedence: if both the job and its scope's disposal fail,
- * push() rethrows the job's own exception — PHP's `finally` semantics
+ * push() rethrows the job's own exception; PHP's `finally` semantics
  * would otherwise replace it with the disposal failure. That failure is
  * logged through SafeLogger (resolved from AppScope, since the scope is
  * already disposed) and otherwise discarded. If only disposal fails, it
@@ -49,7 +49,7 @@ use Throwable;
  *
  * push()'s $queue, $delaySeconds and $maxAttempts, and release()'s own
  * $delaySeconds, are accepted for interface compliance and have no
- * effect — there is nothing to partition, delay or retry. All four are
+ * effect: there is nothing to partition, delay or retry. All four are
  * still validated through QueueContract::assertValidPushArguments() and
  * QueueContract::assertValidReleaseDelay(), the same checks every
  * durable backend makes: a class that exists to make development behave
@@ -64,7 +64,7 @@ use Throwable;
  * runs. That is what makes "runs immediately" mean the same thing as
  * "runs on a real worker later": a constructor holding something that
  * cannot survive the round trip (a resource, a closure, an unsupported
- * object — see JobSerializer) fails here, at push() time.
+ * object; see JobSerializer) fails here, at push() time.
  */
 final readonly class SyncQueue implements ClearableQueueInterface
 {
@@ -80,7 +80,7 @@ final readonly class SyncQueue implements ClearableQueueInterface
         $telemetryToken = Telemetry::global()->jobPushStarted($job::class, $queue);
 
         // Mirrors every durable backend: a payload that can't survive
-        // the round trip fails right here, before any scope exists —
+        // the round trip fails right here, before any scope exists;
         // see the class docblock. $job::class === $job::class always
         // holds for the reconstructed instance, so nothing below needs
         // to distinguish which one produced a given log/telemetry line.
@@ -116,11 +116,11 @@ final readonly class SyncQueue implements ClearableQueueInterface
             }
 
             // The job's own failure is already the real outcome about to
-            // be rethrown below — see the class docblock for why a
+            // be rethrown below; see the class docblock for why a
             // cleanup failure on top of it must never replace it.
             // logFrom(), not log(): a throwing LoggerInterface binding/
             // factory must be contained too, not just the resolved
-            // logger's own log() call — see SafeLogger::logFrom()'s own
+            // logger's own log() call; see SafeLogger::logFrom()'s own
             // docblock.
             SafeLogger::logFrom(
                 fn (): LoggerInterface => $this->app->get(LoggerInterface::class),
@@ -149,7 +149,7 @@ final readonly class SyncQueue implements ClearableQueueInterface
     public function ack(QueuedJob $job): void
     {
         // No-op: QueueWorker only calls this after a non-null pop(), which
-        // never happens here — see the class docblock.
+        // never happens here; see the class docblock.
     }
 
     /**
@@ -164,14 +164,14 @@ final readonly class SyncQueue implements ClearableQueueInterface
 
         // No storage to make the job available in, delayed or otherwise:
         // QueueWorker only calls this after a non-null pop(), which never
-        // happens here — see the class docblock.
+        // happens here; see the class docblock.
     }
 
     #[\Override]
     public function fail(QueuedJob $job): void
     {
         // No-op: QueueWorker only calls this after a non-null pop(), which
-        // never happens here — see the class docblock.
+        // never happens here; see the class docblock.
     }
 
     /**
@@ -188,7 +188,7 @@ final readonly class SyncQueue implements ClearableQueueInterface
 
     /**
      * Nothing is ever waiting here, so there is never anything to
-     * discard — 0 is the exact count ClearableQueueInterface asks for,
+     * discard: 0 is the exact count ClearableQueueInterface asks for,
      * not a stand-in for an operation this backend cannot perform.
      */
     #[\Override]

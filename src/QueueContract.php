@@ -17,8 +17,8 @@ use Kinetis\Queue\Exception\MalformedQueuedJobDataException;
  * corrupted stored message looks like, and the connection-name grammar
  * `PackageBootstrap` and `queue:work` share.
  *
- * The assertion methods are pure — they throw or return nothing, and
- * touch no backend — so a backend calls them before any I/O. The
+ * The assertion methods are pure (they throw or return nothing, and
+ * touch no backend), so a backend calls them before any I/O. The
  * stored* methods additionally return the parsed value, since a
  * backend's decoder needs it.
  *
@@ -34,11 +34,11 @@ final class QueueContract
 
     /**
      * No uppercase and no underscore, so no two names derive the same
-     * QUEUE_{NAME}_* keys — kinetis/migrations' connection-name grammar.
+     * QUEUE_{NAME}_* keys: kinetis/migrations' connection-name grammar.
      */
     private const string CONNECTION_NAME_PATTERN = '/^[a-z][a-z0-9]*$/D';
 
-    // Never instantiated — every method here is static.
+    // Never instantiated; every method here is static.
     private function __construct() {}
 
     /**
@@ -56,8 +56,8 @@ final class QueueContract
     }
 
     /**
-     * $source names where the value came from — an option or a config
-     * key — so the failure points at what to fix.
+     * $source names where the value came from (an option or a config
+     * key), so the failure points at what to fix.
      */
     public static function assertValidConnectionName(string $name, string $source): void
     {
@@ -97,7 +97,7 @@ final class QueueContract
     }
 
     /**
-     * Validates a whole list before anything acts on any of it — the
+     * Validates a whole list before anything acts on any of it: the
      * shape pop() and queue:clear both need, since checking name by name
      * would let `--queue=default,not a name` clear `default` before
      * rejecting the rest.
@@ -136,7 +136,7 @@ final class QueueContract
 
     /**
      * The release()-side counterpart, run before telemetry, serialization
-     * or any backend I/O. A delay is a floor, not a wall-clock schedule —
+     * or any backend I/O. A delay is a floor, not a wall-clock schedule,
      * the same meaning push()'s own delay carries.
      *
      * No universal ceiling: how long a backend can hold a job is the
@@ -167,7 +167,7 @@ final class QueueContract
 
     /**
      * $envelope[$field] must be present as a key, not merely resolve via
-     * `??` — the two are indistinguishable for a field whose legitimate
+     * `??`; the two are indistinguishable for a field whose legitimate
      * value can itself be null (a stored maxAttempts meaning "no
      * override"). Used only where the backend's write path always emits
      * the field.
@@ -214,7 +214,7 @@ final class QueueContract
     }
 
     /**
-     * null means no stored override — the ordinary case, where the
+     * null means no stored override, the ordinary case, where the
      * processing worker's own default applies.
      */
     public static function storedNullableInt(mixed $raw, string $field, int $min): ?int
@@ -223,8 +223,8 @@ final class QueueContract
     }
 
     /**
-     * Decodes raw wire text expected to be a JSON object or array — a
-     * whole envelope, or one JSON-encoded column — normalizing both
+     * Decodes raw wire text expected to be a JSON object or array (a
+     * whole envelope, or one JSON-encoded column), normalizing both
      * failure modes (invalid syntax, or valid JSON that is a scalar)
      * into one exception instead of a raw JsonException or a later
      * TypeError.
@@ -287,7 +287,7 @@ final class QueueContract
     }
 
     /**
-     * Every key must be a string, not merely is_array() — a JSON list
+     * Every key must be a string, not merely is_array(); a JSON list
      * decodes to an integer-keyed array, which no real push() ever wrote
      * (JobSerializer keys args by constructor parameter name). Left
      * unrejected it would reach reconstruct() as an ordinary job failure
@@ -315,7 +315,7 @@ final class QueueContract
     /**
      * $raw is null (nothing stored), an already-decoded array, or raw
      * JSON, so each backend passes whatever its own storage gives it.
-     * The result is always a flat string-to-string map — what
+     * The result is always a flat string-to-string map: what
      * QueuedJob::$metadata's consumers, trace propagation above all,
      * are entitled to assume.
      *
@@ -353,8 +353,8 @@ final class QueueContract
      * $decode is caught narrowly, and that is load-bearing: settling
      * means deleting, which is only ever right when the *data* is
      * unusable. Every decode helper above raises
-     * MalformedQueuedJobDataException for exactly that. Anything else —
-     * a TypeError, an AssertionError — is a defect in Kinetis's own code,
+     * MalformedQueuedJobDataException for exactly that. Anything else
+     * (a TypeError, an AssertionError) is a defect in Kinetis's own code,
      * and destroying a possibly-valid message over it would be data loss;
      * it propagates instead, leaving the message recoverable once the bug
      * is fixed.

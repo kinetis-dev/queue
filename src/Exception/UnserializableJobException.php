@@ -7,7 +7,7 @@ namespace Kinetis\Queue\Exception;
 use RuntimeException;
 
 /**
- * A job cannot be turned into portable queue data — a constructor
+ * A job cannot be turned into portable queue data: a constructor
  * parameter with no matching property, an argument value that has no
  * JSON representation, or one nested past the traversal bound. Raised at
  * push() time so the failure happens at the call site rather than in a
@@ -17,7 +17,7 @@ final class UnserializableJobException extends RuntimeException
 {
     public static function forParameter(string $class, string $parameter): self
     {
-        return new self("Cannot serialize \"{$class}\": no property matching constructor parameter \"\${$parameter}\" — every constructor parameter must correspond to a same-named property.");
+        return new self("Cannot serialize \"{$class}\": no property matching constructor parameter \"\${$parameter}\"; every constructor parameter must correspond to a same-named property.");
     }
 
     /**
@@ -32,7 +32,7 @@ final class UnserializableJobException extends RuntimeException
     }
 
     /**
-     * The argument nests arrays past the traversal bound — an absurd
+     * The argument nests arrays past the traversal bound: an absurd
      * structure, or a self-referential one, which has no depth to
      * measure at all.
      */

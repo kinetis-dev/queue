@@ -28,7 +28,7 @@ use RuntimeException;
  *   interval increments it.
  * - $recorder receives 'renew:start', 'renew:end' and 'ack' in the
  *   order they happened, which is how a test sees that an in-flight
- *   renewal was joined before the delivery was settled — the ordering
+ *   renewal was joined before the delivery was settled, the ordering
  *   that keeps a late renewal from overwriting a delayed release.
  *
  * $renewSeconds yields to the event loop for that long inside renew(),
@@ -64,7 +64,7 @@ final class RenewableInMemoryQueue implements RenewableQueueInterface
     public bool $renewShouldFail = false;
 
     /**
-     * Makes renew() suspend with nothing scheduled to resume it — a
+     * Makes renew() suspend with nothing scheduled to resume it, a
      * deliberate violation of RenewableQueueInterface's requirement that
      * I/O be bounded by the backend's own operation timeout. A real
      * adapter cannot renew forever; this fixture can, which is what lets
@@ -76,7 +76,7 @@ final class RenewableInMemoryQueue implements RenewableQueueInterface
      * The Fiber a $renewNeverReturns renewal parked on, held so it stays
      * parked. Revolt abandons a callback Fiber that suspends with
      * anything but its own marker and creates a replacement, so an
-     * abandoned one is collected and force-closed — which unwinds
+     * abandoned one is collected and force-closed, which unwinds
      * DeliveryHeartbeat::tick(), resumes the worker's joiner, and makes
      * a join that never completed look like one that did.
      */
@@ -166,7 +166,7 @@ final class RenewableInMemoryQueue implements RenewableQueueInterface
 
         if ($this->renewNeverReturns) {
             // Outside the try below: this call never returns, so it never
-            // records an end or clears $renewing either — it stays in
+            // records an end or clears $renewing either; it stays in
             // flight, which is the state the worker has to join.
             $this->parkedRenewal = Fiber::getCurrent();
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kinetis\Queue;
 
 /**
- * Releasing the transport a queue opened for itself — a capability a
+ * Releasing the transport a queue opened for itself: a capability a
  * backend has only when it created a connection nobody else owns.
  *
  * A queue backend lives for the whole worker, so its connection is
@@ -23,7 +23,7 @@ namespace Kinetis\Queue;
  * directly receives a client or link the caller already owns and closes
  * none of it: dispose() is then a no-op, and closing that transport
  * stays with whoever opened it. A caller that wants the queue to own
- * what it passed says so by supplying the closing operation itself —
+ * what it passed says so by supplying the closing operation itself;
  * see each backend's constructor.
  *
  * dispose() is idempotent and safe before the queue's first I/O: a
@@ -33,7 +33,7 @@ namespace Kinetis\Queue;
  *
  * Extends QueueInterface rather than sitting beside it: anything
  * holding this holds a whole queue. Kinetis\QueueSqs\SqsQueue does not
- * declare it — its transport is an HTTP client with no queue-owned
+ * declare it; its transport is an HTTP client with no queue-owned
  * connection to close.
  */
 interface DisposableQueueInterface extends QueueInterface

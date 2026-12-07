@@ -20,11 +20,11 @@ use Kinetis\Queue\QueueWorker;
 /**
  * The queue worker loop as a `kinetis` command, discovered via this
  * package's extra.kinetis scan root. Returns 0 once SIGTERM or SIGINT
- * has stopped the loop and the job in flight has finished — which needs
+ * has stopped the loop and the job in flight has finished, which needs
  * ext-pcntl; without it the loop cannot observe signals at all, and the
  * startup warning below is the operator's only cue.
  *
- * Without --connection the queue resolves through the container — bound
+ * Without --connection the queue resolves through the container, bound
  * by this package's own PackageBootstrap, or by the application's
  * bootstrap.php overriding it. --connection=<name> builds that named
  * connection through QueueFactory instead and never resolves the
@@ -73,12 +73,12 @@ final readonly class WorkCommand
         $defaultMaxAttempts = $this->config->int('QUEUE_MAX_ATTEMPTS', 0);
 
         // The first retry's delay, doubling per attempt up to the
-        // worker's own ceiling — see QueueWorker's own docblock.
+        // worker's own ceiling; see QueueWorker's own docblock.
         $retryBaseDelaySeconds = $this->config->int('QUEUE_RETRY_BASE_DELAY_SECONDS', 5);
 
         // All three validated through QueueWorker's own shared assertions
         // before any queue is resolved or built and before any startup
-        // output — an invalid deployment must never open a connection or
+        // output: an invalid deployment must never open a connection or
         // print "started" (or the pcntl warning) and then fail.
         QueueWorker::assertValidDefaultMaxAttempts($defaultMaxAttempts);
         QueueWorker::assertValidRetryBaseDelay($retryBaseDelaySeconds);
@@ -120,7 +120,7 @@ final readonly class WorkCommand
     }
 
     /**
-     * Only an explicit binding counts — AppScope::has() never autowires —
+     * Only an explicit binding counts (AppScope::has() never autowires),
      * so without kinetis/queue-failed-jobs (or an application's own
      * binding) the worker records nothing. Resolved here, before any
      * startup output, so a recorder whose configuration is invalid stops

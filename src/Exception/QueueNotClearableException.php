@@ -15,7 +15,7 @@ use RuntimeException;
  * Thrown at resolution time rather than at bootstrap: PackageBootstrap
  * binds the capability to whatever QueueInterface finally resolves to,
  * so which backend answers is settled only once the application's own
- * bootstrap.php has had its say — see that class's docblock.
+ * bootstrap.php has had its say; see that class's docblock.
  */
 final class QueueNotClearableException extends RuntimeException
 {

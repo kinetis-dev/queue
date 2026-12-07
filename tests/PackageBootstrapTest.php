@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The bootstrap's job is to leave three bindings behind that still
  * answer correctly after the application's own bootstrap.php has
- * replaced any of them — so every test here registers, overrides the
+ * replaced any of them, so every test here registers, overrides the
  * way an application would, boots, and only then resolves.
  *
  * None of the four backend packages is installed in this package's own
@@ -51,7 +51,7 @@ final class PackageBootstrapTest extends TestCase
 
     /**
      * With nothing configured there is no queue to defer onto, so core's
-     * own inline default has to be what boot() ends up leaving behind —
+     * own inline default has to be what boot() ends up leaving behind:
      * a ShouldQueue listener still runs, just synchronously.
      */
     public function test_no_queue_connection_leaves_the_synchronous_listener_invoker_in_place(): void
@@ -65,7 +65,7 @@ final class PackageBootstrapTest extends TestCase
 
     /**
      * A configured queue is the whole of "queue my ShouldQueue
-     * listeners" — no second registration for an application to
+     * listeners", with no second registration for an application to
      * remember, and core's synchronous default (registered in boot(),
      * only where nothing is bound yet) never applies.
      */
@@ -204,7 +204,7 @@ final class PackageBootstrapTest extends TestCase
     /**
      * An application queue never reaches the factory closure that
      * registers disposal, so the connection behind it stays open for
-     * whoever opened it — capability or no capability.
+     * whoever opened it, capability or no capability.
      */
     public function test_an_application_queue_is_never_disposed_by_this_bootstrap(): void
     {
@@ -235,7 +235,7 @@ final class PackageBootstrapTest extends TestCase
 
         // The configured connection would have been clearable. What the
         // application actually runs is not, and that is the answer the
-        // capability has to give — naming the backend a developer can
+        // capability has to give, naming the backend a developer can
         // act on, rather than the one QUEUE_CONNECTION mentions.
         $this->expectException(QueueNotClearableException::class);
         $this->expectExceptionMessage(NeverCalledQueue::class);
@@ -255,8 +255,8 @@ final class PackageBootstrapTest extends TestCase
     }
 
     /**
-     * An application running two queues — one it pushes to, a clearable
-     * one it administers — registers both, and its own capability
+     * An application running two queues (one it pushes to, a clearable
+     * one it administers) registers both, and its own capability
      * binding is the one that answers rather than being derived from
      * QueueInterface.
      */

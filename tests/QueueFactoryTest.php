@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Every one of the four backend packages is genuinely uninstalled in
- * this package's own test environment — the "which side can prove which
+ * this package's own test environment, the "which side can prove which
  * branch" split this project applies to every other class_exists()-gated
  * dispatch: the missing-package path is what core's own suite proves,
  * the installed-and-working path belongs to each backend package's own

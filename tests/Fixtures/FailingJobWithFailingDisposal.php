@@ -13,7 +13,7 @@ use RuntimeException;
  * disposal also fails. release()/fail() must already have happened
  * before this job's own exception reaches QueueWorker, so a disposal
  * failure on top of it must be contained the same way DisposalFailingJob
- * proves for the successful case — never a second transition, never
+ * proves for the successful case: never a second transition, never
  * escaping processNext().
  */
 final class FailingJobWithFailingDisposal implements Job

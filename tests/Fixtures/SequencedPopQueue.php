@@ -10,7 +10,7 @@ use Kinetis\Queue\QueueInterface;
 use Throwable;
 
 /**
- * Hands back a caller-supplied sequence of pop() outcomes, one per call —
+ * Hands back a caller-supplied sequence of pop() outcomes, one per call:
  * a real QueuedJob, null ("nothing available"), or a Throwable to throw
  * instead. Built for exercising QueueWorker::processNext()'s own handling
  * of what pop() itself can do beyond returning a job: settling a
@@ -33,7 +33,7 @@ final class SequencedPopQueue implements QueueInterface
     public array $failed = [];
 
     /**
-     * Every pop() call's own arguments, in order — lets a test prove
+     * Every pop() call's own arguments, in order. It lets a test prove
      * exactly what a caller (QueueWorker::run()'s loop, in particular)
      * actually forwarded, rather than only observing the outcome.
      *
@@ -52,7 +52,7 @@ final class SequencedPopQueue implements QueueInterface
 
     public function push(Job $job, int $delaySeconds = 0, string $queue = 'default', ?int $maxAttempts = null): void
     {
-        // Not needed by this fixture — its outcomes are supplied directly
+        // Not needed by this fixture; its outcomes are supplied directly
         // to the constructor, not accumulated via push().
     }
 

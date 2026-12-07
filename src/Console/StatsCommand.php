@@ -10,14 +10,14 @@ use Kinetis\Console\Output;
 use Kinetis\Queue\QueueInterface;
 
 /**
- * Reports how many jobs are waiting on each queue — the "is this backing
+ * Reports how many jobs are waiting on each queue: the "is this backing
  * up?" question, answered against the QueueInterface binding: the
  * connection PackageBootstrap builds, or the application's own queue.
  *
  * Counts exclude jobs a worker currently holds, and include jobs still
  * inside their push() delay; see {@see QueueInterface::size()}. Some
  * backends report an estimate rather than an exact figure, which is what
- * this is for — alerting and eyeballing, not branching.
+ * this is for: alerting and eyeballing, not branching.
  */
 final readonly class StatsCommand
 {

@@ -16,10 +16,10 @@ use Psr\Container\ContainerInterface;
  * the framework ahead of the application's own bootstrap.php: with the
  * selector of the connection QUEUE_CONNECTION_NAME names configured
  * (`QUEUE_CONNECTION` for `default`, which an unset or blank name
- * selects; `QUEUE_JOBS_CONNECTION` for `jobs` — see {@see QueueFactory}),
+ * selects; `QUEUE_JOBS_CONNECTION` for `jobs`; see {@see QueueFactory}),
  * QueueInterface is bound to that connection's backend, so application
  * code constructor-injects it and push()es jobs with zero bootstrap code
- * of its own. Without that selector this stays inert — "no queue" is a
+ * of its own. Without that selector this stays inert: "no queue" is a
  * configuration, not an error, and core's own synchronous
  * ListenerInvokerInterface default stands. A malformed name is an error
  * and throws; see {@see QueueContract::assertValidConnectionName()}.
@@ -32,7 +32,7 @@ use Psr\Container\ContainerInterface;
  *
  * ClearableQueueInterface and ListenerInvokerInterface both resolve
  * through QueueInterface, so they always answer with the backend the
- * application ends up with — the application's bootstrap.php runs after
+ * application ends up with: the application's bootstrap.php runs after
  * this and wins on that binding, and an app running different queues on
  * different backends still registers its own concrete instances exactly
  * as {@see QueueInterface}'s docs describe. Binding the factory's own
@@ -55,7 +55,7 @@ use Psr\Container\ContainerInterface;
  * listeners", with no second stanza to remember. Core binds its own
  * synchronous default in AppScope::boot(), which runs after every
  * package bootstrap and only when nothing is bound yet, so this
- * registration wins over it — and an application binding either
+ * registration wins over it, and an application binding either
  * interface in its own bootstrap.php wins over this one, since that
  * runs later still.
  */
@@ -83,7 +83,7 @@ final class PackageBootstrap implements PackageBootstrapInterface
             $queue = QueueFactory::fromConfig($config, $connection);
 
             // This binding opened the backend's connection, so this
-            // binding closes it when the worker ends — registered
+            // binding closes it when the worker ends, registered
             // against the one instance built here, never against an
             // application's own queue, which never reaches this closure
             // at all.

@@ -17,14 +17,14 @@ use Kinetis\Queue\QueueInterface;
  *
  * Requires `--force`: this deletes real work with no dead-letter copy to
  * restore from, and a queue name is easy to mistype into one that holds
- * something. Jobs a worker has already reserved are untouched — those
+ * something. Jobs a worker has already reserved are untouched; those
  * belong to that worker until it finishes with them.
  *
  * Takes the bound QueueInterface, which does not carry clear(), so this
  * is where the capability is checked at runtime: a backend that does not
  * implement {@see ClearableQueueInterface} (Amazon SQS is the one
  * Kinetis ships) is named on stderr along with what to do instead, and
- * the command exits 1 having touched no queue at all — the same wording
+ * the command exits 1 having touched no queue at all, the same wording
  * {@see QueueNotClearableException} carries for an application asking
  * the container for the capability. Application code names
  * ClearableQueueInterface in its own type and gets that answer at
@@ -32,7 +32,7 @@ use Kinetis\Queue\QueueInterface;
  *
  * Every name in --queue is parsed and validated as one list before the
  * first queue is cleared, through the same
- * {@see QueueContract::assertValidQueueList()} pop() applies —
+ * {@see QueueContract::assertValidQueueList()} pop() applies:
  * validating name by name would let `--queue=default,not a name`
  * discard `default` before rejecting the rest.
  */
