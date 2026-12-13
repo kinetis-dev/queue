@@ -9,8 +9,9 @@
         }
     ],
     "require": {
-        "php": ">=8.4 <8.6",
+        "php": ">=8.5 <8.7",
         "kinetis/framework": "dev-main",
+        "ext-mbstring": "*",
         "psr/container": "^2.0.2",
         "psr/log": "^3.0.2",
         "revolt/event-loop": "^1.1.0"
