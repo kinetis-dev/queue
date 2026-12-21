@@ -14,9 +14,9 @@ use Kinetis\Queue\Attributes\Sensitive;
  * worker side.
  *
  * handle() is typed against the concrete RequestScope class, not
- * Psr\Container\ContainerInterface: `RequestScope::class` is the id
- * AppScope::createRequestScope() registers a scope onto itself as, the
- * same self-injection BearerAuthMiddleware and JwtAuthMiddleware rely on.
+ * Psr\Container\ContainerInterface: `RequestScope::class` is the id a
+ * RequestScope answers with itself, the same self-injection
+ * BearerAuthMiddleware and JwtAuthMiddleware rely on.
  *
  * $eventArgs already holds an earlier JobSerializer::serialize() call's
  * output, so serializing this job walks values that are already wire
