@@ -11,6 +11,7 @@ use Kinetis\Queue\JobSerializer;
 use Kinetis\Queue\Tests\Fixtures\CustomDate;
 use Kinetis\Queue\Tests\Fixtures\DateInterfaceJob;
 use Kinetis\Queue\Tests\Fixtures\DatedJob;
+use Kinetis\Queue\Tests\Fixtures\MethodArguments;
 use Kinetis\Queue\Tests\Fixtures\MismatchedEnumJob;
 use Kinetis\Queue\Tests\Fixtures\NotAJobObject;
 use Kinetis\Queue\Tests\Fixtures\NullablePriorityJob;
@@ -27,6 +28,7 @@ use Kinetis\Queue\Tests\Fixtures\UnserializableJob;
 use Kinetis\Queue\Tests\Fixtures\UntypedArgumentJob;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 final class JobSerializerTest extends TestCase
 {
@@ -419,5 +421,48 @@ final class JobSerializerTest extends TestCase
             self::assertStringContainsString('#[Sensitive]', $e->getMessage());
             self::assertNull($e->getPrevious());
         }
+    }
+
+    public function test_a_method_s_arguments_round_trip_through_its_declared_types(): void
+    {
+        $parameters = new ReflectionMethod(MethodArguments::class, 'run')->getParameters();
+        $at = new DateTimeImmutable('2024-03-14T15:09:26.535897+00:00');
+
+        $wire = JobSerializer::argumentsToWire(MethodArguments::class, $parameters, ['id' => 'a', 'priority' => Priority::High, 'at' => $at]);
+
+        self::assertSame(['id' => 'a', 'priority' => 'high', 'at' => '2024-03-14T15:09:26.535897+00:00'], $wire);
+        self::assertEquals(
+            ['id' => 'a', 'priority' => Priority::High, 'at' => $at],
+            JobSerializer::argumentsFromWire(MethodArguments::class, $parameters, $wire),
+        );
+    }
+
+    public function test_a_method_s_sensitive_argument_is_rejected_without_its_path(): void
+    {
+        $parameters = new ReflectionMethod(MethodArguments::class, 'run')->getParameters();
+
+        $this->expectException(UnserializableJobException::class);
+        $this->expectExceptionMessage('the #[Sensitive] argument "$secret"');
+
+        JobSerializer::argumentsToWire(MethodArguments::class, $parameters, ['secret' => ['token' => new \stdClass()]]);
+    }
+
+    public function test_a_method_s_stored_value_its_type_cannot_restore_is_refused(): void
+    {
+        $parameters = new ReflectionMethod(MethodArguments::class, 'run')->getParameters();
+
+        $this->expectException(JobReconstructionException::class);
+        $this->expectExceptionMessage('"$priority"');
+
+        JobSerializer::argumentsFromWire(MethodArguments::class, $parameters, ['priority' => 'urgent']);
+    }
+
+    public function test_a_stored_key_naming_no_parameter_is_refused(): void
+    {
+        $parameters = new ReflectionMethod(MethodArguments::class, 'run')->getParameters();
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        JobSerializer::argumentsFromWire(MethodArguments::class, $parameters, ['extra' => 1]);
     }
 }

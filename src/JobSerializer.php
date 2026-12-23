@@ -6,6 +6,7 @@ namespace Kinetis\Queue;
 
 use BackedEnum;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use Kinetis\Queue\Attributes\Sensitive;
 use Kinetis\Queue\Exception\JobReconstructionException;
 use Kinetis\Queue\Exception\UnserializableJobException;
@@ -80,32 +81,100 @@ final class JobSerializer
         /** @var class-string $class */
         $class = $reflection->getName();
 
-        $sensitive = self::sensitiveParameters($class);
-        $args = [];
+        $parameters = $reflection->getConstructor()?->getParameters() ?? [];
+        $values = [];
 
-        foreach ($reflection->getConstructor()?->getParameters() ?? [] as $parameter) {
+        foreach ($parameters as $parameter) {
             $name = $parameter->getName();
 
             if (!$reflection->hasProperty($name)) {
                 throw UnserializableJobException::forParameter($class, $name);
             }
 
-            $value = $reflection->getProperty($name)->getValue($job);
+            $values[$name] = $reflection->getProperty($name)->getValue($job);
+        }
+
+        return ['class' => $class, 'args' => self::argumentsToWire($class, $parameters, $values)];
+    }
+
+    /**
+     * The rule serialize() applies to a constructor's arguments, for any
+     * parameter list: each parameter present in $values is written in its
+     * wire form, restorable from that parameter's declared type, and one
+     * absent from $values is left out. A key naming none of $parameters
+     * is not read. $class names the owner in a rejection's message.
+     *
+     * @param list<ReflectionParameter> $parameters
+     * @param array<string, mixed> $values keyed by parameter name
+     * @return array<string, mixed>
+     */
+    public static function argumentsToWire(string $class, array $parameters, array $values): array
+    {
+        $args = [];
+
+        foreach ($parameters as $parameter) {
+            $name = $parameter->getName();
+
+            if (!array_key_exists($name, $values)) {
+                continue;
+            }
 
             try {
-                $args[$name] = self::toWire($value, $class, $name, $parameter, depth: 0);
+                $args[$name] = self::toWire($values[$name], $class, $name, $parameter, depth: 0);
             } catch (UnserializableJobException $e) {
                 // The rejection path walks application data (a map key
                 // above all), which is exactly what #[Sensitive] exists
                 // to keep out of a log line. Naming the argument is
                 // still useful; naming what is inside it is not.
-                throw \in_array($name, $sensitive, true)
+                throw $parameter->getAttributes(Sensitive::class) !== []
                     ? UnserializableJobException::forSensitiveValue($class, $name)
                     : $e;
             }
         }
 
-        return ['class' => $class, 'args' => $args];
+        return $args;
+    }
+
+    /**
+     * The inverse of argumentsToWire(): restores each entry of $args to
+     * the type its same-named parameter declares. Which parameters must
+     * be present is the caller's rule; every key of $args must name one
+     * of $parameters. A value its parameter's type cannot restore throws
+     * JobReconstructionException naming $class and the parameter, never
+     * the value.
+     *
+     * @param list<ReflectionParameter> $parameters
+     * @param array<string, mixed> $args keyed by parameter name
+     * @return array<string, mixed>
+     */
+    public static function argumentsFromWire(string $class, array $parameters, array $args): array
+    {
+        $byName = [];
+
+        foreach ($parameters as $parameter) {
+            $byName[$parameter->getName()] = $parameter;
+        }
+
+        $restored = [];
+
+        foreach ($args as $name => $value) {
+            if (!isset($byName[$name])) {
+                throw new InvalidArgumentException("\"{$name}\" names no parameter of \"{$class}\".");
+            }
+
+            try {
+                $restored[$name] = self::fromWire($value, $byName[$name]);
+            } catch (Throwable) {
+                // The cause is dropped rather than chained: PHP's own
+                // "not a valid backing value" and date-parse messages
+                // quote the stored value, which may be a #[Sensitive]
+                // one, and the class and parameter already say
+                // everything a reader can act on.
+                throw JobReconstructionException::unrestorableArgument($class, $name);
+            }
+        }
+
+        return $restored;
     }
 
     /**
@@ -199,35 +268,25 @@ final class JobSerializer
      */
     private static function reconstruct(string $class, array $args): object
     {
-        $parameters = [];
+        $parameters = new ReflectionClass($class)->getConstructor()?->getParameters() ?? [];
+        $names = [];
 
-        foreach (new ReflectionClass($class)->getConstructor()?->getParameters() ?? [] as $parameter) {
+        foreach ($parameters as $parameter) {
             $name = $parameter->getName();
-            $parameters[$name] = $parameter;
+            $names[$name] = true;
 
             if (!array_key_exists($name, $args) && !$parameter->isOptional()) {
                 throw JobReconstructionException::missingRequiredArgument($class, $name);
             }
         }
 
-        $restored = [];
-
-        foreach ($args as $name => $value) {
-            if (!isset($parameters[$name])) {
+        foreach (array_keys($args) as $name) {
+            if (!isset($names[$name])) {
                 throw JobReconstructionException::unknownArgument($class, $name);
             }
-
-            try {
-                $restored[$name] = self::fromWire($value, $parameters[$name]);
-            } catch (Throwable) {
-                // The cause is dropped rather than chained: PHP's own
-                // "not a valid backing value" and date-parse messages
-                // quote the stored value, which may be a #[Sensitive]
-                // one, and the class and parameter already say
-                // everything a reader can act on.
-                throw JobReconstructionException::unrestorableArgument($class, $name);
-            }
         }
+
+        $restored = self::argumentsFromWire($class, $parameters, $args);
 
         try {
             return new $class(...$restored);

@@ -401,15 +401,16 @@ final class QueueWorker
      * across whenever each worker's own attempt failed, and a reproducible
      * schedule is what makes an operator's "it retries at 5, 10, 20" true.
      *
-     * Private: handleFailure() is the only caller, and the schedule is
-     * observable where it matters: in the delay release() receives and
-     * in the failure log line.
+     * Public and static so work retried outside a queue delivery can
+     * follow the worker's schedule rather than restate it;
+     * $baseDelaySeconds is the worker's $retryBaseDelaySeconds, which
+     * assertValidRetryBaseDelay() bounds.
      */
-    private function retryDelaySeconds(int $attempts): int
+    public static function retryDelaySeconds(int $baseDelaySeconds, int $attempts): int
     {
         return min(
             self::MAX_RETRY_DELAY_SECONDS,
-            $this->retryBaseDelaySeconds * (2 ** min($attempts - 1, self::MAX_RETRY_BACKOFF_EXPONENT)),
+            $baseDelaySeconds * (2 ** min($attempts - 1, self::MAX_RETRY_BACKOFF_EXPONENT)),
         );
     }
 
@@ -425,7 +426,7 @@ final class QueueWorker
     private function handleFailure(QueuedJob $queuedJob, Throwable $e, float $durationMs, RequestScope $scope, Telemetry $telemetry, mixed $jobToken): void
     {
         $exhausted = $queuedJob->attempts >= ($queuedJob->maxAttempts ?? $this->defaultMaxAttempts);
-        $retryDelaySeconds = $exhausted ? 0 : $this->retryDelaySeconds($queuedJob->attempts);
+        $retryDelaySeconds = $exhausted ? 0 : self::retryDelaySeconds($this->retryBaseDelaySeconds, $queuedJob->attempts);
 
         $context = [
             'class' => $queuedJob->class,

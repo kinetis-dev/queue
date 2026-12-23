@@ -664,6 +664,15 @@ final class QueueWorkerTest extends TestCase
      * The attempt that just failed is 1-indexed, so the first failure
      * waits the base itself, not twice it, and not nothing.
      */
+    public function test_the_retry_schedule_is_a_static_rule_of_the_base_and_the_attempt(): void
+    {
+        self::assertSame([5, 10, 20, 900, 900], array_map(
+            static fn (int $attempts): int => QueueWorker::retryDelaySeconds(5, $attempts),
+            [1, 2, 3, 9, 50],
+        ));
+        self::assertSame(0, QueueWorker::retryDelaySeconds(0, 3));
+    }
+
     public function test_the_first_failure_waits_exactly_the_base_delay(): void
     {
         $queue = new InMemoryQueue();

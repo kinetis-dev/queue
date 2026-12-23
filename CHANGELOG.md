@@ -2,6 +2,13 @@
 
 Notable changes to `kinetis/queue`, newest first.
 
+## 1.12.0
+
+### Added
+
+- `QueueWorker::retryDelaySeconds(int $baseDelaySeconds, int $attempts)` is public and static, so work retried outside a queue delivery follows the worker's schedule.
+- `JobSerializer::argumentsToWire()` and `argumentsFromWire()` apply the job-argument wire rule to any parameter list, a method's included.
+
 ## 1.9.0
 
 ### Added
