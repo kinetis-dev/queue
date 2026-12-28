@@ -13,6 +13,7 @@ use Kinetis\Queue\Exception\InvalidQueueArgumentException;
 use Kinetis\Queue\Exception\UnserializableJobException;
 use Kinetis\Queue\QueuedJob;
 use Kinetis\Queue\SyncQueue;
+use Kinetis\Queue\Tests\Fixtures\AttemptRecordingJob;
 use Kinetis\Queue\Tests\Fixtures\CapturedScopeHolder;
 use Kinetis\Queue\Tests\Fixtures\DisposalCallbackHolder;
 use Kinetis\Queue\Tests\Fixtures\DisposalFailingJob;
@@ -67,6 +68,15 @@ final class SyncQueueTest extends TestCase
         $queue->push(new RecordingJob('ran synchronously'));
 
         self::assertSame(['ran synchronously'], $app->get(Recorder::class)->messages);
+    }
+
+    public function test_the_one_inline_attempt_is_reported_as_the_last(): void
+    {
+        $app = $this->app();
+
+        new SyncQueue($app)->push(new AttemptRecordingJob(fail: false), maxAttempts: 5);
+
+        self::assertSame(['1 last'], $app->get(Recorder::class)->messages);
     }
 
     public function test_pop_always_returns_null(): void

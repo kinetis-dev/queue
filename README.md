@@ -26,7 +26,8 @@ One `Kinetis\Queue\QueueInterface`: push a job from application code, a
 separate `kinetis queue:work` worker process pops and runs it. Named,
 priority-ordered queues, bounded retries (`maxAttempts`, defaulting to
 no retries at all) with an exponential backoff the backend holds the job
-through, and named connections come built in. A job given up on is
+through, or a delay the handler chooses by throwing `RetryLater`, and
+named connections come built in. A job given up on is
 logged with its arguments, minus any constructor parameter marked
 `Kinetis\Queue\Attributes\Sensitive`, and, with
 [`kinetis/queue-failed-jobs`](https://github.com/kinetis-dev/queue-failed-jobs)

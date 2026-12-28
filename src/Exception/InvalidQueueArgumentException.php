@@ -82,6 +82,11 @@ final class InvalidQueueArgumentException extends InvalidArgumentException
         );
     }
 
+    public static function retryLaterOutOfRange(int $seconds, int $maxSeconds): self
+    {
+        return new self("RetryLater's \$seconds must be between 0 and {$maxSeconds}, got {$seconds}.");
+    }
+
     public static function negativeMaxAttempts(int $maxAttempts): self
     {
         return new self(

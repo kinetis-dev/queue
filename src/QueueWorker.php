@@ -14,6 +14,7 @@ use Kinetis\Queue\Events\JobReleased;
 use Kinetis\Queue\Events\JobSettlementLost;
 use Kinetis\Queue\Events\JobSucceeded;
 use Kinetis\Queue\Exception\MalformedJobSettledException;
+use Kinetis\Queue\Exception\RetryLater;
 use Kinetis\Queue\Exception\StaleJobHandleException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -94,7 +95,9 @@ use Throwable;
  * scope while a job waits: the delay is release()'s argument, and this
  * loop goes straight back to pop(). Without it a failing dependency
  * burns every attempt in milliseconds and the job is gone before the
- * dependency recovers.
+ * dependency recovers. A handler that throws Exception\RetryLater
+ * chooses the delay itself, and a JobAttempt in its handle() parameters
+ * tells it which attempt it is running as and whether it is the last.
  *
  * SIGTERM and SIGINT stop the loop after the job in flight finishes, so
  * a deploy never kills a worker mid-job and strands it in the backend's
@@ -336,6 +339,8 @@ final class QueueWorker
 
             $failure = null;
 
+            $scope->instance(JobAttempt::class, new JobAttempt($queuedJob->attempts, $this->isFinalAttempt($queuedJob)));
+
             // Started before the handler and joined before anything is
             // settled, so the delivery this worker is about to ack,
             // release or fail is still the one it holds, and so no
@@ -415,18 +420,34 @@ final class QueueWorker
     }
 
     /**
+     * Whether a throw from this delivery is final: what handleFailure()
+     * settles on, and what the JobAttempt handed to handle() reports.
+     */
+    private function isFinalAttempt(QueuedJob $queuedJob): bool
+    {
+        return $queuedJob->attempts >= ($queuedJob->maxAttempts ?? $this->defaultMaxAttempts);
+    }
+
+    /**
      * Chooses fail() over release() once QueuedJob::$attempts has reached
      * the effective cap, and describes the failure before either runs so
      * a broken logger cannot block the transition.
      *
      * The backoff is computed only on the retrying path: a final attempt
      * settles with fail(), which takes no delay, so nothing about the
-     * schedule can affect a job this worker is giving up on.
+     * schedule can affect a job this worker is giving up on. A
+     * RetryLater thrown by the handler replaces the computed delay with
+     * its own, bounded by RetryLater::MAX_SECONDS rather than by
+     * MAX_RETRY_DELAY_SECONDS, and is otherwise an ordinary failure.
      */
     private function handleFailure(QueuedJob $queuedJob, Throwable $e, float $durationMs, RequestScope $scope, Telemetry $telemetry, mixed $jobToken): void
     {
-        $exhausted = $queuedJob->attempts >= ($queuedJob->maxAttempts ?? $this->defaultMaxAttempts);
-        $retryDelaySeconds = $exhausted ? 0 : self::retryDelaySeconds($this->retryBaseDelaySeconds, $queuedJob->attempts);
+        $exhausted = $this->isFinalAttempt($queuedJob);
+        $retryDelaySeconds = match (true) {
+            $exhausted => 0,
+            $e instanceof RetryLater => $e->seconds,
+            default => self::retryDelaySeconds($this->retryBaseDelaySeconds, $queuedJob->attempts),
+        };
 
         $context = [
             'class' => $queuedJob->class,

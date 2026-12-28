@@ -2,6 +2,13 @@
 
 Notable changes to `kinetis/queue`, newest first.
 
+## 1.13.0
+
+### Added
+
+- `Exception\RetryLater(int $seconds)`: thrown from `handle()`, the worker releases the job for exactly `$seconds` (0 to `RetryLater::MAX_SECONDS`, 36,000) instead of the computed backoff. It still counts as an attempt.
+- `JobAttempt`: a `handle()` parameter carrying the attempt number and whether a throw from it is final.
+
 ## 1.12.0
 
 ### Added

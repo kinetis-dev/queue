@@ -9,8 +9,10 @@ use Kinetis\Container\RequestScope;
 use Kinetis\Events\EventListenerRegistry;
 use Kinetis\Instrumentation\NullTelemetry;
 use Kinetis\Instrumentation\Telemetry;
+use Kinetis\Queue\Exception\InvalidQueueArgumentException;
 use Kinetis\Queue\Exception\MalformedJobSettledException;
 use Kinetis\Queue\Exception\MalformedQueuedJobDataException;
+use Kinetis\Queue\Exception\RetryLater;
 use Kinetis\Queue\Exception\StaleJobHandleException;
 use Kinetis\Queue\JobSerializer;
 use Kinetis\Queue\JobSettlement;
@@ -27,7 +29,9 @@ use Kinetis\Queue\Tests\Fixtures\Recorder;
 use Kinetis\Queue\Tests\Fixtures\RecordingJob;
 use Kinetis\Queue\Tests\Fixtures\RecordingLogger;
 use Kinetis\Queue\Tests\Fixtures\RecordingQueueEventListener;
+use Kinetis\Queue\Tests\Fixtures\AttemptRecordingJob;
 use Kinetis\Queue\Tests\Fixtures\CapturedScopeHolder;
+use Kinetis\Queue\Tests\Fixtures\RetryLaterJob;
 use Kinetis\Queue\Tests\Fixtures\ScopeCapturingViaStaticJob;
 use Kinetis\Queue\Tests\Fixtures\SensitiveConstructorFailureJob;
 use Kinetis\Queue\Tests\Fixtures\SensitiveDateJob;
@@ -658,6 +662,87 @@ final class QueueWorkerTest extends TestCase
 
         self::assertSame([900], $queue->releaseDelays);
         self::assertSame([], $queue->failed, 'still below its cap, so this is a retry rather than a final attempt');
+    }
+
+    /**
+     * RetryLater's seconds reach release() in place of the computed
+     * backoff (5 and 10 here), including a value past the worker's own
+     * 900-second ceiling, and each one still spends an attempt: the
+     * third failure at a cap of 3 is final, with no further release.
+     */
+    public function test_retry_later_replaces_the_computed_delay_and_still_counts_as_an_attempt(): void
+    {
+        $queue = new InMemoryQueue();
+        $queue->push(new RetryLaterJob(7), maxAttempts: 3);
+        $queue->push(new RetryLaterJob(RetryLater::MAX_SECONDS), maxAttempts: 3);
+
+        $worker = new QueueWorker($this->app(), $queue, retryBaseDelaySeconds: 5);
+
+        for ($i = 0; $i < 6; ++$i) {
+            $worker->processNext();
+        }
+
+        self::assertSame([7, RetryLater::MAX_SECONDS, 7, RetryLater::MAX_SECONDS], $queue->releaseDelays);
+        self::assertCount(2, $queue->failed, 'the third attempt of each is final despite asking for a retry');
+    }
+
+    public function test_retry_later_refuses_a_delay_outside_its_range(): void
+    {
+        foreach ([-1, RetryLater::MAX_SECONDS + 1] as $seconds) {
+            try {
+                new RetryLater($seconds);
+                self::fail("RetryLater({$seconds}) was accepted.");
+            } catch (InvalidQueueArgumentException $e) {
+                self::assertStringContainsString((string) $seconds, $e->getMessage());
+            }
+        }
+
+        self::assertSame(0, new RetryLater(0)->seconds);
+    }
+
+    public function test_the_retry_later_message_is_what_the_failure_line_reports(): void
+    {
+        $logger = new RecordingLogger();
+        $queue = new InMemoryQueue();
+        $queue->push(new RetryLaterJob(7), maxAttempts: 2);
+
+        new QueueWorker($this->app(static fn (AppScope $app) => $app->instance(LoggerInterface::class, $logger)), $queue)->processNext();
+
+        self::assertStringContainsString('retrying in 7s: Receiver asked for 7s.', $logger->entries[0]['message']);
+        self::assertSame(7, $logger->entries[0]['context']['job']['retryDelaySeconds']);
+    }
+
+    /**
+     * handle() learns which attempt it runs as and whether a throw from it
+     * is final, from the same cap the worker settles on.
+     */
+    public function test_handle_receives_its_attempt_number_and_whether_it_is_the_last(): void
+    {
+        $app = $this->app();
+        $queue = new InMemoryQueue();
+        $queue->push(new AttemptRecordingJob(), maxAttempts: 3);
+
+        $worker = new QueueWorker($app, $queue);
+
+        for ($i = 0; $i < 3; ++$i) {
+            $worker->processNext();
+        }
+
+        self::assertSame(['1', '2', '3 last'], $app->get(Recorder::class)->messages);
+        self::assertCount(1, $queue->failed);
+    }
+
+    public function test_the_worker_default_cap_decides_the_last_attempt_when_the_job_set_none(): void
+    {
+        $app = $this->app();
+        $queue = new InMemoryQueue();
+        $queue->push(new AttemptRecordingJob());
+
+        $worker = new QueueWorker($app, $queue, defaultMaxAttempts: 2);
+        $worker->processNext();
+        $worker->processNext();
+
+        self::assertSame(['1', '2 last'], $app->get(Recorder::class)->messages);
     }
 
     /**

@@ -98,6 +98,8 @@ final readonly class SyncQueue implements ClearableQueueInterface
         $jobFailure = null;
 
         try {
+            // Nothing here retries, so the one attempt is the last.
+            $scope->instance(JobAttempt::class, new JobAttempt(1, true));
             JobInvoker::invoke($job, $scope);
         } catch (Throwable $e) {
             $jobFailure = $e;
