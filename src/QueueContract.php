@@ -172,7 +172,7 @@ final class QueueContract
      * override"). Used only where the backend's write path always emits
      * the field.
      *
-     * @param array<string, mixed> $envelope
+     * @param array<mixed> $envelope
      */
     public static function assertFieldPresent(array $envelope, string $field): void
     {

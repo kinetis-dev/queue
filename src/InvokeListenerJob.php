@@ -44,9 +44,11 @@ final readonly class InvokeListenerJob implements Job
 
     public function handle(RequestScope $scope): void
     {
+        /** @var object $listener */
         $listener = $scope->get($this->listenerClass);
         $event = JobSerializer::deserialize($this->eventClass, $this->eventArgs);
 
-        $listener->{$this->method}($event);
+        // The listener registry found the method on its class at discovery.
+        $listener->{$this->method}($event); // @phpstan-ignore method.dynamicName
     }
 }

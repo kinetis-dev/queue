@@ -306,7 +306,7 @@ final class QueueWorker
             // so there is nothing job-scoped to resolve and no lifecycle
             // event to fire. Reported as one queue item consumed: a
             // message was found and dealt with.
-            $this->runBestEffort(fn (): mixed => $this->app->get(LoggerInterface::class)->warning(
+            $this->runBestEffort(fn () => self::logger($this->app)->warning(
                 $malformed->getMessage(),
                 ['exception' => $malformed->getPrevious()],
             ));
@@ -483,7 +483,7 @@ final class QueueWorker
             $context['args'] = $redactedArgs;
         }
 
-        $this->runBestEffort(fn (): mixed => $scope->get(LoggerInterface::class)->error(
+        $this->runBestEffort(fn () => self::logger($scope)->error(
             $exhausted
                 ? "Job \"{$queuedJob->class}\" failed permanently after {$queuedJob->attempts} attempt(s): {$e->getMessage()}"
                 : "Job \"{$queuedJob->class}\" failed (attempt {$queuedJob->attempts}), retrying in {$retryDelaySeconds}s: {$e->getMessage()}",
@@ -587,7 +587,7 @@ final class QueueWorker
         Telemetry $telemetry,
         mixed $jobToken,
     ): void {
-        $this->runBestEffort(fn (): mixed => $scope->get(LoggerInterface::class)->warning(
+        $this->runBestEffort(fn () => self::logger($scope)->warning(
             "Job \"{$queuedJob->class}\" lost its delivery before {$operation->value}() could settle it: {$stale->getMessage()}",
             [
                 'exception' => $stale,
@@ -620,7 +620,7 @@ final class QueueWorker
     private function dispatch(object $event, string $name, QueuedJob $queuedJob, RequestScope $scope): void
     {
         $this->runBestEffort(
-            fn (): mixed => $scope->get(EventDispatcher::class)->dispatch($event),
+            fn (): mixed => self::events($scope)->dispatch($event),
             $scope,
             "A {$name} listener failed for job \"{$queuedJob->class}\"",
         );
@@ -659,7 +659,7 @@ final class QueueWorker
 
         $failures = $heartbeat->failureCount();
 
-        $this->runBestEffort(fn (): mixed => $scope->get(LoggerInterface::class)->error(
+        $this->runBestEffort(fn () => self::logger($scope)->error(
             "Renewing the reservation for job \"{$queuedJob->class}\" failed {$failures} time(s) while it ran; "
             . "another worker may have taken the job over: {$lastFailure->getMessage()}",
             [
@@ -687,7 +687,7 @@ final class QueueWorker
             $scope->dispose();
         } catch (Throwable $disposeFailure) {
             $this->runBestEffort(
-                fn (): mixed => $this->app->get(LoggerInterface::class)->error(
+                fn () => self::logger($this->app)->error(
                     "Request scope disposal failed for job \"{$queuedJob->class}\" (queue: {$queuedJob->queue}, attempt: {$queuedJob->attempts}): {$disposeFailure->getMessage()}",
                     ['exception' => $disposeFailure, 'job' => ['class' => $queuedJob->class, 'queue' => $queuedJob->queue, 'attempts' => $queuedJob->attempts]],
                 ),
@@ -695,6 +695,18 @@ final class QueueWorker
         } finally {
             gc_collect_cycles();
         }
+    }
+
+    private static function logger(AppScope|RequestScope $container): LoggerInterface
+    {
+        /** @var LoggerInterface */
+        return $container->get(LoggerInterface::class);
+    }
+
+    private static function events(RequestScope $scope): EventDispatcher
+    {
+        /** @var EventDispatcher */
+        return $scope->get(EventDispatcher::class);
     }
 
     /**
@@ -715,7 +727,7 @@ final class QueueWorker
                 return;
             }
 
-            $this->runBestEffort(static fn (): mixed => $scope->get(LoggerInterface::class)->error(
+            $this->runBestEffort(static fn () => self::logger($scope)->error(
                 "{$description}: {$e->getMessage()}",
                 ['exception' => $e],
             ));

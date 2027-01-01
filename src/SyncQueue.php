@@ -125,7 +125,10 @@ final readonly class SyncQueue implements ClearableQueueInterface
             // logger's own log() call; see SafeLogger::logFrom()'s own
             // docblock.
             SafeLogger::logFrom(
-                fn (): LoggerInterface => $this->app->get(LoggerInterface::class),
+                function (): LoggerInterface {
+                    /** @var LoggerInterface */
+                    return $this->app->get(LoggerInterface::class);
+                },
                 LogLevel::ERROR,
                 "Request scope disposal failed while running queue job {job} synchronously, after the job's own failure was already the outcome: {message}",
                 ['job' => $job::class, 'message' => $disposeFailure->getMessage(), 'exception' => $disposeFailure],
